@@ -1,6 +1,8 @@
 import React from "react";
 import type { ArenaSummary } from "../../types/telemetry";
 import { Filter, Activity, ShieldCheck } from "lucide-react";
+import { AnimatedNumber } from "../core/AnimatedNumber";
+import { SpotlightCard } from "../core/SpotlightCard";
 
 interface Props {
   summary: ArenaSummary;
@@ -50,17 +52,19 @@ export const PipelineStatusBar: React.FC<Props> = ({ summary, activeLayer }) => 
         const isActive = activeLayer === l.key;
         const Icon = l.icon;
         return (
-          <div
+          <SpotlightCard
             key={l.key}
-            className={`ds-card p-4 transition-all ${
-              isActive ? "ds-card-active border-2" : ""
+            className={`p-4 transition-all duration-200 bg-[var(--bg-surface)] border ${
+              isActive 
+                ? "border-2 shadow-[0_0_20px_rgba(34,211,238,0.2)]" 
+                : "border-[var(--border-subtle)]"
             }`}
             style={isActive ? { borderColor: l.color } : {}}
           >
-            <div className="flex justify-between items-center pb-2 border-b border-[var(--border-subtle)]">
+            <div className="flex justify-between items-center pb-2.5 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2">
                 <div 
-                  className="w-6 h-6 rounded-md flex items-center justify-center"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center"
                   style={{ background: l.tint, color: l.color }}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -69,21 +73,28 @@ export const PipelineStatusBar: React.FC<Props> = ({ summary, activeLayer }) => 
                   {l.title}
                 </span>
               </div>
-              <span className="ds-chip ds-chip-neutral ds-chip-no-dot text-[10px] py-0.5 px-2">
+              <span className="ds-chip ds-chip-neutral ds-chip-no-dot text-[10px] py-0.5 px-2 font-mono">
                 {l.badge}
               </span>
             </div>
             
-            <div className="flex items-baseline justify-between mt-2.5">
-              <span className="kpi-value text-xl" style={{ color: l.blocked > 0 ? "var(--red)" : "var(--green)" }}>
-                {l.blocked > 0 ? `${l.blocked} Quarantined` : "All Clean / Passed"}
-              </span>
+            {/* Big Colored Counter */}
+            <div className="flex items-baseline justify-between mt-3">
+              <div className="kpi-value text-2xl font-mono" style={{ color: l.blocked > 0 ? "var(--red)" : "var(--green)" }}>
+                {l.blocked > 0 ? (
+                  <span>
+                    <AnimatedNumber value={l.blocked} /> Quarantined
+                  </span>
+                ) : (
+                  <span>All Clean / Passed</span>
+                )}
+              </div>
             </div>
             
-            <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
+            <p className="text-[11px] text-[var(--text-muted)] mt-1.5 leading-snug">
               {l.desc}
             </p>
-          </div>
+          </SpotlightCard>
         );
       })}
     </div>

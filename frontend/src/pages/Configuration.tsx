@@ -8,10 +8,13 @@ import {
   Swords,
   RotateCcw,
   Sparkles,
-  Info
+  Info,
+  AlertTriangle
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { ConfigData } from "../types/telemetry";
 import { fetchConfig, updateConfig } from "../api/client";
+import { ScrambleText } from "../components/core/ScrambleText";
 
 /* ──────────────────────────────────────────────────────────────────────────
    SliderField — Design System Slider with Live Badge & Helper Caption
@@ -25,6 +28,7 @@ interface SliderFieldProps {
   step: number;
   unit?: string;
   decimalPlaces?: number;
+  accentColor?: "cyan" | "purple" | "red";
   onChange: (val: number) => void;
 }
 
@@ -37,9 +41,22 @@ const SliderField: React.FC<SliderFieldProps> = ({
   step,
   unit = "",
   decimalPlaces = 2,
+  accentColor = "cyan",
   onChange,
 }) => {
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+
+  const badgeStyles = {
+    cyan: "text-[var(--cyan)] bg-[var(--cyan-tint)] border-[var(--cyan-border)]",
+    purple: "text-[var(--purple)] bg-[var(--purple-tint)] border-[var(--purple-border)]",
+    red: "text-[var(--red)] bg-[var(--red-tint)] border-[var(--red-border)]",
+  }[accentColor];
+
+  const sliderClass = {
+    cyan: "ds-slider",
+    purple: "ds-slider ds-slider-purple",
+    red: "ds-slider ds-slider-red",
+  }[accentColor];
 
   return (
     <div className="space-y-2">
@@ -52,7 +69,7 @@ const SliderField: React.FC<SliderFieldProps> = ({
             {helper}
           </p>
         </div>
-        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[var(--cyan)] shrink-0">
+        <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded-md border shrink-0 transition-transform ${badgeStyles}`}>
           {value.toFixed(decimalPlaces)}{unit}
         </span>
       </div>
@@ -70,12 +87,14 @@ const SliderField: React.FC<SliderFieldProps> = ({
             aria-valuemin={min}
             aria-valuemax={max}
             onChange={(e) => onChange(Number(e.target.value))}
-            className="ds-slider"
+            className={sliderClass}
+            data-lenis-prevent
           />
         </div>
 
-        <div className="flex justify-between text-[11px] text-[var(--text-muted)] font-mono mt-1">
+        <div className="flex justify-between text-[10px] text-[var(--text-muted)] font-mono mt-1">
           <span>{min}{unit}</span>
+          <span className="text-[var(--text-secondary)] opacity-50">mid {(((min + max) / 2)).toFixed(decimalPlaces === 0 ? 0 : 1)}{unit}</span>
           <span>{max}{unit}</span>
         </div>
       </div>
@@ -134,24 +153,24 @@ export const Configuration: React.FC = () => {
 
   if (!config) {
     return (
-      <div className="p-12 flex flex-col items-center justify-center gap-3">
+      <div className="p-16 flex flex-col items-center justify-center gap-3">
         <div className="w-8 h-8 rounded-full border-2 border-[var(--cyan)] border-t-transparent animate-spin" />
-        <span className="text-sm text-[var(--text-secondary)]">Loading system configuration from backend...</span>
+        <span className="text-sm text-[var(--text-secondary)]">Loading system configuration from backend gateway...</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 pb-8 page-enter">
+    <div className="space-y-6 pb-20 page-enter relative">
       {/* Header card with action row */}
       <div className="ds-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--cyan-tint)] text-[var(--cyan)]">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--cyan-tint)] text-[var(--cyan)] shadow-[0_0_12px_rgba(34,211,238,0.2)]">
               <Sliders className="w-4 h-4" />
             </div>
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              System & Security Hyperparameters
+              <ScrambleText text="System & Security Hyperparameters" />
             </h2>
           </div>
           <p className="text-[13px] text-[var(--text-secondary)] mt-1">
@@ -161,7 +180,8 @@ export const Configuration: React.FC = () => {
 
         <div className="flex items-center gap-3">
           {isDirty && (
-            <span className="ds-chip ds-chip-warning ds-chip-no-dot">
+            <span className="ds-chip ds-chip-warning ds-chip-no-dot animate-pulse flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--amber)]" />
               Unsaved changes
             </span>
           )}
@@ -206,7 +226,7 @@ export const Configuration: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         {/* 1. Federated Parameters */}
-        <div className="ds-card p-6 space-y-6 flex flex-col justify-between">
+        <div className="ds-card p-6 space-y-6 flex flex-col justify-between border-t-2 border-t-[var(--cyan)]">
           <div>
             <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4 text-[var(--cyan)] font-semibold text-sm">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--cyan-tint)] text-[var(--cyan)]">
@@ -221,6 +241,7 @@ export const Configuration: React.FC = () => {
                 helper="Number of edge nodes participating in global federated rounds"
                 value={config.federated?.num_clients ?? 10}
                 min={2} max={20} step={1} decimalPlaces={0}
+                accentColor="cyan"
                 onChange={(v) => handleUpdate(c => ({ ...c, federated: { ...c.federated, num_clients: v } }))}
               />
               <SliderField
@@ -228,6 +249,7 @@ export const Configuration: React.FC = () => {
                 helper="SGD passes over each client's private partition per round"
                 value={config.federated?.local_epochs ?? 1}
                 min={1} max={10} step={1} decimalPlaces={0}
+                accentColor="cyan"
                 onChange={(v) => handleUpdate(c => ({ ...c, federated: { ...c.federated, local_epochs: v } }))}
               />
               <SliderField
@@ -235,6 +257,7 @@ export const Configuration: React.FC = () => {
                 helper="Gradient descent step size for client model optimization"
                 value={config.federated?.local_lr ?? 0.02}
                 min={0.001} max={0.1} step={0.001} decimalPlaces={3}
+                accentColor="cyan"
                 onChange={(v) => handleUpdate(c => ({ ...c, federated: { ...c.federated, local_lr: v } }))}
               />
               <SliderField
@@ -242,18 +265,19 @@ export const Configuration: React.FC = () => {
                 helper="Mini-batch size for local loss gradient computation"
                 value={config.federated?.local_batch_size ?? 64}
                 min={16} max={256} step={16} decimalPlaces={0}
+                accentColor="cyan"
                 onChange={(v) => handleUpdate(c => ({ ...c, federated: { ...c.federated, local_batch_size: v } }))}
               />
             </div>
           </div>
           <div className="pt-3 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 shrink-0" />
+            <Info className="w-3.5 h-3.5 shrink-0 text-[var(--cyan)]" />
             <span>Optimization: SGD with Momentum (0.9)</span>
           </div>
         </div>
 
         {/* 2. 3-Layer Firewall Config */}
-        <div className="ds-card p-6 space-y-6 flex flex-col justify-between">
+        <div className="ds-card p-6 space-y-6 flex flex-col justify-between border-t-2 border-t-[var(--purple)]">
           <div>
             <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4 text-[var(--purple)] font-semibold text-sm">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--purple-tint)] text-[var(--purple)]">
@@ -268,6 +292,7 @@ export const Configuration: React.FC = () => {
                 helper="Higher value = more tolerant L2 update norm threshold"
                 value={config.defense?.layer1_mad_multiplier ?? 3.5}
                 min={1.0} max={8.0} step={0.5} decimalPlaces={1}
+                accentColor="purple"
                 onChange={(v) => handleUpdate(c => ({ ...c, defense: { ...c.defense, layer1_mad_multiplier: v } }))}
               />
               <SliderField
@@ -275,6 +300,7 @@ export const Configuration: React.FC = () => {
                 helper="Concentration ratio for layer gradient variance energy"
                 value={config.defense?.mars_cbe_top_p ?? 0.10}
                 min={0.05} max={0.50} step={0.05} decimalPlaces={2}
+                accentColor="purple"
                 onChange={(v) => handleUpdate(c => ({ ...c, defense: { ...c.defense, mars_cbe_top_p: v } }))}
               />
               <SliderField
@@ -282,6 +308,7 @@ export const Configuration: React.FC = () => {
                 helper="Minimum Wasserstein distance (W₁) triggering quarantine"
                 value={config.defense?.mars_malignity_threshold ?? 0.015}
                 min={0.005} max={0.1} step={0.005} decimalPlaces={3}
+                accentColor="purple"
                 onChange={(v) => handleUpdate(c => ({ ...c, defense: { ...c.defense, mars_malignity_threshold: v } }))}
               />
               <SliderField
@@ -289,18 +316,19 @@ export const Configuration: React.FC = () => {
                 helper="Coordinate proportion trimmed from both top and bottom tails"
                 value={config.defense?.trimmed_mean_beta ?? 0.10}
                 min={0.05} max={0.40} step={0.05} decimalPlaces={2}
+                accentColor="purple"
                 onChange={(v) => handleUpdate(c => ({ ...c, defense: { ...c.defense, trimmed_mean_beta: v } }))}
               />
             </div>
           </div>
           <div className="pt-3 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 shrink-0" />
+            <Info className="w-3.5 h-3.5 shrink-0 text-[var(--purple)]" />
             <span>Algorithm: NeurIPS 2025 MARS Forensics</span>
           </div>
         </div>
 
         {/* 3. Attack Intensities */}
-        <div className="ds-card p-6 space-y-6 flex flex-col justify-between">
+        <div className="ds-card p-6 space-y-6 flex flex-col justify-between border-t-2 border-t-[var(--red)]">
           <div>
             <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4 text-[var(--red)] font-semibold text-sm">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--red-tint)] text-[var(--red)]">
@@ -315,6 +343,7 @@ export const Configuration: React.FC = () => {
                 helper="Multiplier inflating adversarial update magnitude (10x default)"
                 value={config.attack?.extreme_update_gamma ?? 10.0}
                 min={1.0} max={30.0} step={1.0} decimalPlaces={1}
+                accentColor="red"
                 onChange={(v) => handleUpdate(c => ({ ...c, attack: { ...c.attack, extreme_update_gamma: v } }))}
               />
               <SliderField
@@ -322,6 +351,7 @@ export const Configuration: React.FC = () => {
                 helper="Magnitude multiplier applied to inverted direction vectors"
                 value={config.attack?.sign_flip_gamma ?? 1.0}
                 min={0.5} max={5.0} step={0.5} decimalPlaces={1}
+                accentColor="red"
                 onChange={(v) => handleUpdate(c => ({ ...c, attack: { ...c.attack, sign_flip_gamma: v } }))}
               />
               <SliderField
@@ -329,17 +359,66 @@ export const Configuration: React.FC = () => {
                 helper="Fraction of local training samples stamped with trigger patch"
                 value={config.attack?.backdoor_poison_ratio ?? 0.40}
                 min={0.05} max={0.90} step={0.05} decimalPlaces={2}
+                accentColor="red"
                 onChange={(v) => handleUpdate(c => ({ ...c, attack: { ...c.attack, backdoor_poison_ratio: v } }))}
               />
             </div>
           </div>
           <div className="pt-3 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 shrink-0" />
+            <Info className="w-3.5 h-3.5 shrink-0 text-[var(--red)]" />
             <span>Poison: 4×4 pixel bottom-right corner</span>
           </div>
         </div>
 
       </div>
+
+      {/* Floating Sticky Save Bar (Framer Motion) */}
+      <AnimatePresence>
+        {isDirty && (
+          <motion.div
+            initial={{ y: 60, opacity: 0, scale: 0.95 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 60, opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 px-5 py-3 rounded-2xl flex items-center gap-5 shadow-[0_16px_48px_rgba(0,0,0,0.7)] border border-[rgba(245,165,36,0.4)] bg-[#0A1330]/90 backdrop-blur-xl"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--amber)] animate-ping" />
+              <span className="text-xs text-[var(--text-primary)] font-medium">
+                You have unsaved hyperparameter modifications
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleResetDefaults}
+                className="ds-btn ds-btn-secondary h-8 px-3 text-xs"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Discard
+              </button>
+
+              <button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="ds-btn ds-btn-primary h-8 px-4 text-xs font-semibold"
+              >
+                {isSaving ? (
+                  <>
+                    <span className="w-3 h-3 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-3 h-3" />
+                    Save &amp; Apply
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

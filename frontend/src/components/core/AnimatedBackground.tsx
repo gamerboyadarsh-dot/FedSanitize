@@ -39,9 +39,7 @@ export function AnimatedBackground({
   };
 
   useEffect(() => {
-    if (defaultValue !== undefined) {
-      setActiveId(defaultValue);
-    }
+    setActiveId(defaultValue ?? null);
   }, [defaultValue]);
 
   return (

@@ -1,75 +1,129 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { ShieldAlert, X, AlertTriangle, Info, ShieldCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { ArenaSecurityEvent } from "../../types/telemetry";
 
 interface AlertBannerProps {
   event: ArenaSecurityEvent;
+  onDismiss?: () => void;
+  autoDismissMs?: number;
 }
 
-const SEV_COLORS: Record<string, string> = {
-  INFO: "#58A6FF", WARNING: "#FFB300", HIGH: "#FF7043", CRITICAL: "#FF1744",
-};
+export const AlertBanner: React.FC<AlertBannerProps> = ({ 
+  event, 
+  onDismiss,
+  autoDismissMs = 4500
+}) => {
+  useEffect(() => {
+    if (!autoDismissMs || !onDismiss) return;
+    const timer = setTimeout(() => {
+      onDismiss();
+    }, autoDismissMs);
+    return () => clearTimeout(timer);
+  }, [event, autoDismissMs, onDismiss]);
 
-export const AlertBanner: React.FC<AlertBannerProps> = ({ event }) => {
-  const col = SEV_COLORS[event.severity] ?? "#58A6FF";
   const isCritical = event.severity === "CRITICAL" || event.severity === "HIGH";
-  const bg = isCritical ? "rgba(255,23,68,0.08)" : "rgba(0,229,255,0.06)";
+  const isWarning = event.severity === "WARNING";
   const isQuarantine = event.event_type === "MARS_CLIENT_QUARANTINED" || event.event_type === "LAYER1_CLIENT_FLAGGED";
 
+  const borderColor = isCritical ? "var(--red)" : isWarning ? "var(--amber)" : "var(--cyan)";
+  const bgTint = isCritical ? "rgba(255, 77, 109, 0.14)" : isWarning ? "rgba(245, 165, 36, 0.14)" : "rgba(34, 211, 238, 0.12)";
+  const textColor = isCritical ? "var(--red)" : isWarning ? "var(--amber)" : "var(--cyan)";
+
   return (
-    <div style={{ marginBottom: 10 }}>
-      {/* Alert banner */}
-      <div style={{
-        background: bg,
-        borderLeft: `4px solid ${col}`,
-        padding: "10px 14px",
-        borderRadius: "0 6px 6px 0",
-        marginBottom: 6,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+    <motion.div
+      initial={{ opacity: 0, y: -10, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -10, scale: 0.98 }}
+      transition={{ duration: 0.2 }}
+      className="w-full mb-4 space-y-2 relative"
+    >
+      {/* Alert Banner Glass Toast */}
+      <div 
+        className="flex items-center justify-between px-4 py-3 rounded-xl border backdrop-blur-md transition-all shadow-[0_8px_24px_rgba(0,0,0,0.35)] relative overflow-hidden"
+        style={{
+          background: bgTint,
+          borderColor: borderColor,
+        }}
+      >
+        {/* Subtle Auto-dismiss Progress Bar */}
+        {autoDismissMs > 0 && (
+          <motion.div
+            initial={{ width: "100%" }}
+            animate={{ width: "0%" }}
+            transition={{ duration: autoDismissMs / 1000, ease: "linear" }}
+            className="absolute bottom-0 left-0 h-[2px] opacity-70"
+            style={{ background: borderColor }}
+          />
+        )}
+
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {isCritical ? (
+            <ShieldAlert className="w-4 h-4 shrink-0" style={{ color: textColor }} />
+          ) : isWarning ? (
+            <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: textColor }} />
+          ) : (
+            <Info className="w-4 h-4 shrink-0" style={{ color: textColor }} />
+          )}
+
           {event.layer && (
-            <span style={{ background: "#21262D", color: col, border: `1px solid ${col}`, padding: "2px 6px", borderRadius: 3, fontWeight: "bold", fontSize: 11, fontFamily: "monospace" }}>
+            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--cyan)]">
               {event.layer}
             </span>
           )}
+
           {event.client_id && (
-            <span style={{ background: "#30363D", color: "#FFF", padding: "2px 6px", borderRadius: 3, fontWeight: "bold", fontSize: 11, fontFamily: "monospace" }}>
-              {event.client_id}
+            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-white">
+              Client {event.client_id}
             </span>
           )}
-          <span style={{ color: "#F0F6FC", fontSize: 13, fontWeight: 500 }}>{event.message}</span>
+
+          <span className="text-[12px] font-medium text-[var(--text-primary)]">
+            {event.message}
+          </span>
         </div>
-        <span style={{ background: col, color: "#0D1117", fontWeight: "bold", fontSize: 11, padding: "2px 8px", borderRadius: 4, flexShrink: 0, fontFamily: "monospace" }}>
-          {event.severity}
-        </span>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span className={`ds-chip ${isCritical ? "ds-chip-danger" : isWarning ? "ds-chip-warning" : "ds-chip-info"} ds-chip-no-dot text-[10px] font-mono`}>
+            {event.severity}
+          </span>
+          {onDismiss && (
+            <button
+              onClick={onDismiss}
+              className="text-[var(--text-muted)] hover:text-white transition-colors p-1 rounded-md"
+              title="Dismiss Alert"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Quarantine card */}
+      {/* Quarantine Details Card */}
       {isQuarantine && event.client_id && (
-        <div style={{ background: "rgba(255,23,68,0.1)", border: "1px solid #FF1744", borderRadius: 6, padding: 12, marginBottom: 8 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 18 }}>🚫</span>
+        <div className="p-3.5 rounded-xl border border-[var(--red-border)] bg-[rgba(255,77,109,0.12)] backdrop-blur-md shadow-md">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="text-base">🚫</span>
               <div>
-                <div style={{ fontWeight: "bold", color: "#FF5252", fontSize: 14, fontFamily: "monospace" }}>
-                  CLIENT {event.client_id} ISOLATED & QUARANTINED
+                <div className="font-mono font-bold text-xs text-[var(--red)]">
+                  CLIENT {event.client_id} ISOLATED &amp; QUARANTINED
                 </div>
-                <div style={{ color: "#8B949E", fontSize: 12 }}>
-                  Mitigating Layer: <b style={{ color: "#F0F6FC" }}>{event.layer ?? "FIREWALL"}</b>
+                <div className="text-[11px] text-[var(--text-secondary)]">
+                  Mitigating Layer: <strong className="text-[var(--text-primary)]">{event.layer ?? "FIREWALL"}</strong>
                 </div>
               </div>
             </div>
-            <div style={{ background: "#FF1744", color: "#FFF", fontSize: 11, fontWeight: "bold", padding: "3px 8px", borderRadius: 4, fontFamily: "monospace" }}>
+            <span className="ds-chip ds-chip-danger font-mono text-[10px] font-bold">
               LINK SEVERED
-            </div>
+            </span>
           </div>
-          <div style={{ marginTop: 8, background: "#0D1117", borderRadius: 4, padding: 8, fontSize: 12, color: "#E6EDF3", fontFamily: "monospace" }}>
-            <b>Forensic Rationale:</b> {(event.payload?.reason as string) ?? event.message}
+          <div className="mt-2 p-2 rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] text-[11px] font-mono text-[var(--text-primary)]">
+            <strong className="text-[var(--text-secondary)]">Forensic Rationale: </strong>
+            {(event.payload?.reason as string) ?? event.message}
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };

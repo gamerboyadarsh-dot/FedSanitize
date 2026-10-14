@@ -21,8 +21,10 @@ import {
   Filter,
   BarChart2,
   Info,
-  Radio
+  Radio,
+  ChevronDown
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { ArenaData, ArenaSecurityEvent } from "../types/telemetry";
 import { fetchArenaData } from "../api/client";
 import { HeaderMetrics } from "../components/arena/HeaderMetrics";
@@ -37,6 +39,8 @@ import {
   NormChart, CosineChart, CBEChart, ClusterScatter,
   AggregationChart, BeforeAfterComparison,
 } from "../components/arena/ForensicCharts";
+import { SpotlightCard } from "../components/core/SpotlightCard";
+import { ScrambleText } from "../components/core/ScrambleText";
 
 const SCENARIO_LABELS: Record<number, string> = {
   1: "Scenario 1: Clean Baseline (Honest Federated Learning)",
@@ -59,7 +63,7 @@ const TABS: { id: TabId; label: string; icon: any }[] = [
 ];
 
 const MARSArchitectureDiagram: React.FC = () => (
-  <div className="ds-card p-5 mb-4">
+  <SpotlightCard className="p-5 mb-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
     <div className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wider mb-3 flex items-center gap-2">
       <Activity className="w-4 h-4 text-[var(--purple)]" />
       <span>MARS Architecture — Multi-layer Anomaly Representation Scanning</span>
@@ -81,7 +85,7 @@ const MARSArchitectureDiagram: React.FC = () => (
       <Info className="w-3.5 h-3.5 text-[var(--purple)] shrink-0" />
       <span>MARS (Wan et al., NeurIPS 2025) · CBE Threshold: 0.015 · Wasserstein W₁ metric clustering</span>
     </div>
-  </div>
+  </SpotlightCard>
 );
 
 export const LiveAttackArena: React.FC = () => {
@@ -95,6 +99,7 @@ export const LiveAttackArena: React.FC = () => {
   const [speed, setSpeed] = useState<number>(1.0);
   const [selectedClient, setSelectedClient] = useState<string | null>("C8");
   const [activeTab, setActiveTab] = useState<TabId>("storyline");
+  const [dismissedAlert, setDismissedAlert] = useState<string | null>(null);
 
   const animRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -198,59 +203,62 @@ export const LiveAttackArena: React.FC = () => {
   return (
     <div className="space-y-6 pb-8 page-enter">
       {/* ── Top Hero Banner ── */}
-      <div className="ds-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <SpotlightCard className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--cyan-tint)] text-[var(--cyan)]">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--cyan-tint)] text-[var(--cyan)] border border-[var(--cyan-border)]">
               <ShieldAlert className="w-4 h-4" />
             </div>
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Live Attack Arena & Forensic Replay
-            </h2>
+            <h1 className="text-base font-semibold text-[var(--text-primary)]">
+              <ScrambleText text="Live Attack Arena & Forensic Replay" />
+            </h1>
             <span className="ds-chip ds-chip-pass ds-chip-no-dot text-xs">
-              Engine Active & Ready
+              Engine Active &amp; Ready
             </span>
           </div>
           <p className="text-[13px] text-[var(--text-secondary)] mt-1">
-            Deterministic step-by-step forensic execution visualizer simulating 3-layer Byzantine & backdoor defenses.
+            Deterministic step-by-step forensic execution visualizer simulating 3-layer Byzantine &amp; backdoor defenses.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="ds-chip ds-chip-info ds-chip-no-dot text-xs">
+          <span className="ds-chip ds-chip-info ds-chip-no-dot text-xs font-mono">
             Forensic Replay Dataset
           </span>
         </div>
-      </div>
+      </SpotlightCard>
 
-      {/* ── Scenario Selector Card ── */}
-      <div className="ds-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* ── Scenario Selector Card (Native Accessible Select with Custom Chevron) ── */}
+      <SpotlightCard className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
         <div className="flex-1">
-          <label className="eyebrow block mb-1.5">
+          <label className="eyebrow block mb-1.5 text-[10px]">
             Select Adversarial Scenario to Replay
           </label>
-          <select
-            value={selectedRound}
-            onChange={(e) => {
-              setSelectedRound(Number(e.target.value));
-              setIsAnimating(false);
-              if (animRef.current) clearTimeout(animRef.current);
-            }}
-            className="w-full bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs font-sans outline-none focus:border-[var(--cyan)] cursor-pointer"
-          >
-            {Array.from({ length: total_rounds }, (_, i) => (
-              <option key={i} value={i}>
-                {SCENARIO_LABELS[i + 1] ?? `Scenario ${i + 1}`}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={selectedRound}
+              onChange={(e) => {
+                setSelectedRound(Number(e.target.value));
+                setIsAnimating(false);
+                if (animRef.current) clearTimeout(animRef.current);
+              }}
+              className="w-full bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs font-sans outline-none focus:border-[var(--cyan)] cursor-pointer appearance-none pr-10"
+            >
+              {Array.from({ length: total_rounds }, (_, i) => (
+                <option key={i} value={i}>
+                  {SCENARIO_LABELS[i + 1] ?? `Scenario ${i + 1}`}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-4 h-4 text-[var(--text-muted)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
         
         <div className="sm:max-w-xs text-[11px] text-[var(--text-muted)] bg-[var(--bg-elevated)] p-3 rounded-xl border border-[var(--border-subtle)] flex items-start gap-2">
           <Info className="w-4 h-4 text-[var(--cyan)] shrink-0 mt-0.5" />
           <span>Forensic scenario telemetry recorded from live benchmark experiment rounds with ground-truth labels.</span>
         </div>
-      </div>
+      </SpotlightCard>
 
       {/* ── Header Metrics Bar ── */}
       <HeaderMetrics summary={summary} />
@@ -258,25 +266,36 @@ export const LiveAttackArena: React.FC = () => {
       {/* ── 3-Layer Pipeline Status ── */}
       <PipelineStatusBar summary={summary} activeLayer={activeLayer} />
 
+      {/* ── Active Incident Alert Banner (Auto-dismissing Toast at Top) ── */}
+      {currentEvent && dismissedAlert !== `${currentEvent.event_type}-${currentEvent.client_id ?? ""}-${currentStep}` && (
+        <AlertBanner
+          event={currentEvent}
+          onDismiss={() => setDismissedAlert(`${currentEvent.event_type}-${currentEvent.client_id ?? ""}-${currentStep}`)}
+          autoDismissMs={4500}
+        />
+      )}
+
       {/* ── Playback Controls Toolbar ── */}
-      <div className="ds-card p-5 space-y-4">
+      <SpotlightCard className="p-5 space-y-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Action Button Group */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={runAnimation}
               disabled={isAnimating}
-              className="ds-btn ds-btn-primary h-9 px-4 text-xs font-semibold"
+              className={`ds-btn ds-btn-primary h-9 px-4 text-xs font-bold shadow-glow-cyan ${
+                isAnimating ? "animate-pulse" : ""
+              }`}
             >
               {isAnimating ? (
                 <>
                   <span className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                  Simulating...
+                  <span>Simulating Sequence...</span>
                 </>
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  Run Animated Simulation
+                  <span>Run Animated Simulation</span>
                 </>
               )}
             </button>
@@ -330,7 +349,7 @@ export const LiveAttackArena: React.FC = () => {
 
           {/* Speed Selector Segmented Control */}
           <div className="flex items-center gap-2">
-            <span className="eyebrow">Speed:</span>
+            <span className="eyebrow text-[10px]">Speed:</span>
             <div className="ds-seg-control">
               {SPEED_OPTIONS.map((s) => (
                 <button
@@ -345,31 +364,19 @@ export const LiveAttackArena: React.FC = () => {
           </div>
         </div>
 
-        {/* Timeline Scrubber */}
-        <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center gap-4">
-          <span className="font-mono text-xs text-[var(--cyan)] font-semibold shrink-0">
-            Step {currentStep + 1} / {totalSteps}
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={totalSteps - 1}
-            value={currentStep}
-            disabled={isAnimating}
-            onChange={(e) => setCurrentStep(Number(e.target.value))}
-            className="ds-slider flex-1"
-          />
-          <span className="font-mono text-xs text-[var(--text-muted)] shrink-0">
-            End
-          </span>
-        </div>
-      </div>
+        {/* Integrated Timeline Scrubber Component */}
+        <TimelineScrubber 
+          steps={timeline_steps} 
+          currentStepIdx={currentStep} 
+          onSelectStep={(idx) => setCurrentStep(idx)}
+        />
+      </SpotlightCard>
 
-      {/* ── Main Area: Network Graph + Right Live Feed ── */}
+      {/* ── Main Area: Network Topology Graph + Right Live Feed (Both h-[520px]) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[13fr_7fr] gap-6 items-start">
-        {/* Left: Network Topology + Timeline Sub-panel */}
+        {/* Left: Network Topology Graph with No Clipping */}
         <div className="space-y-4">
-          <div className="ds-card p-0 overflow-hidden" style={{ minHeight: "440px", maxHeight: "520px" }}>
+          <div className="h-[520px]">
             <NetworkTopologyGraph
               nodes={network_nodes}
               selectedClient={selectedClient}
@@ -377,62 +384,61 @@ export const LiveAttackArena: React.FC = () => {
             />
           </div>
 
-          <TimelineScrubber steps={timeline_steps} currentStepIdx={currentStep} />
-
-          {/* Animation progress indicator */}
-          {isAnimating && (
-            <div className="h-1.5 w-full bg-[var(--bg-elevated)] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[var(--cyan)] to-[var(--green)] transition-[width] duration-200"
-                style={{ width: `${((currentStep + 1) / totalSteps) * 100}%` }}
-              />
-            </div>
-          )}
-
           {currentStep === totalSteps - 1 && !isAnimating && totalSteps > 1 && (
-            <div className="p-3.5 bg-[var(--green-tint)] border border-[var(--green-border)] rounded-xl text-xs text-[var(--green)] flex items-center gap-2">
+            <motion.div 
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="p-3.5 bg-[var(--green-tint)] border border-[var(--green-border)] rounded-xl text-xs text-[var(--green)] flex items-center gap-2"
+            >
               <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>Simulation sequence completed! All Byzantine & backdoor updates isolated. Consolidated model sanitized.</span>
-            </div>
+              <span>Simulation sequence completed! All Byzantine &amp; backdoor updates isolated. Consolidated model sanitized.</span>
+            </motion.div>
           )}
         </div>
 
-        {/* Right: Live Security Feed + Active Alert Banner */}
-        <div className="space-y-4">
-          <div style={{ minHeight: "440px", maxHeight: "520px" }}>
-            <LiveSecurityFeed events={visibleEvents} maxItems={12} />
-          </div>
-
-          {currentEvent && (
-            <AlertBanner event={currentEvent} />
-          )}
+        {/* Right: Live Security Feed (Matching h-[520px]) */}
+        <div>
+          <LiveSecurityFeed events={visibleEvents} maxItems={12} />
         </div>
       </div>
 
-      {/* ── Forensic Drilldown Tabs ── */}
-      <div className="ds-card p-6 space-y-6">
-        {/* Tab Header with Segmented Buttons */}
+      {/* ── Forensic Drilldown Tabs with Sliding Underline ── */}
+      <SpotlightCard className="p-6 space-y-6 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+        {/* Tab Header with Underline Tab Bar */}
         <div className="border-b border-[var(--border-subtle)] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">
-              Forensic Drilldown & Telemetry Inspection
-            </h3>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Forensic Drilldown &amp; Telemetry Inspection
+            </h2>
             <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">
               In-depth empirical telemetry breakdown across all defense checkpoints
             </p>
           </div>
 
-          <div className="ds-seg-control flex-wrap">
+          <div className="flex items-center gap-1 border-b border-transparent relative">
             {TABS.map((tab) => {
               const TabIcon = tab.icon;
+              const isActive = activeTab === tab.id;
+
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`ds-seg-btn text-xs ${activeTab === tab.id ? "active" : ""}`}
+                  className={`relative flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors ${
+                    isActive ? "text-[var(--cyan)] font-semibold" : "text-[var(--text-secondary)] hover:text-white"
+                  }`}
                 >
                   <TabIcon className="w-3.5 h-3.5" />
                   <span>{tab.label}</span>
+
+                  {/* Sliding Underline Indicator */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="arenaTabUnderline"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--cyan)] shadow-[0_0_8px_var(--cyan-glow)]"
+                      transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                    />
+                  )}
                 </button>
               );
             })}
@@ -442,16 +448,16 @@ export const LiveAttackArena: React.FC = () => {
         {/* ─── Tab: Attack Scenario Storyline ─── */}
         {activeTab === "storyline" && (
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Scenario Walkthrough: {scenario_narrative.title}
-            </h4>
+            </h3>
 
             <div className="p-4 bg-[var(--cyan-tint)] border border-[var(--cyan-border)] rounded-xl text-xs text-[var(--text-primary)]">
               <span className="font-semibold text-[var(--cyan)]">Threat Vector: </span>
               {scenario_narrative.headline}
             </div>
 
-            <div className="ds-card-elevated p-4 rounded-xl space-y-2.5 text-xs text-[var(--text-secondary)]">
+            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 rounded-xl space-y-2.5 text-xs text-[var(--text-secondary)]">
               <div>
                 <strong className="text-[var(--text-primary)]">Technical Explanation: </strong>
                 {scenario_narrative.technical_explanation}
@@ -469,7 +475,7 @@ export const LiveAttackArena: React.FC = () => {
             {/* Attack-type specific visual */}
             {scenario_narrative.attack_type === "BACKDOOR" && <BackdoorStages currentStage={6} />}
             {scenario_narrative.attack_type !== "BACKDOOR" && (
-              <div className="ds-card-elevated p-4 rounded-xl">
+              <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 rounded-xl">
                 <div className="font-semibold text-[var(--cyan)] mb-3 text-xs">
                   Attack Sequence Steps
                 </div>
@@ -492,7 +498,7 @@ export const LiveAttackArena: React.FC = () => {
         {activeTab === "dossier" && (
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <label className="eyebrow">Select Client to Inspect:</label>
+              <label className="eyebrow text-[10px]">Select Client to Inspect:</label>
               <select
                 value={selectedClient ?? ""}
                 onChange={(e) => setSelectedClient(e.target.value)}
@@ -532,9 +538,9 @@ export const LiveAttackArena: React.FC = () => {
         {/* ─── Tab: Layer 1 Analytics ─── */}
         {activeTab === "layer1" && (
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Layer 1: Statistical Anomaly Filter Analysis
-            </h4>
+            </h3>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <NormChart records={client_security_records} height={320} />
               <CosineChart records={client_security_records} height={320} />
@@ -545,16 +551,16 @@ export const LiveAttackArena: React.FC = () => {
         {/* ─── Tab: MARS Backdoor Forensics ─── */}
         {activeTab === "mars" && (
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Layer 2: MARS Deep Representation Forensics (NeurIPS 2025)
-            </h4>
+            </h3>
             <MARSArchitectureDiagram />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <CBEChart records={client_security_records} height={340} />
 
-              {/* Wasserstein Heatmap */}
-              <div className="ds-card-elevated p-4 rounded-xl space-y-3">
+              {/* Wasserstein Continuous Heatmap */}
+              <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 rounded-xl space-y-3">
                 <div className="text-xs font-semibold text-[var(--text-primary)]">
                   Wasserstein Distance Heatmap (W₁)
                 </div>
@@ -565,16 +571,23 @@ export const LiveAttackArena: React.FC = () => {
                       const rec2 = client_security_records[cj];
                       const isMal1 = rec1?.final_status === "QUARANTINED";
                       const isMal2 = rec2?.final_status === "QUARANTINED";
-                      const intensity = ci === cj ? 0 : (isMal1 !== isMal2 ? 0.9 : isMal1 && isMal2 ? 0.4 : 0.1);
-                      const r = Math.round(255 * intensity);
-                      const g = Math.round(77 * (1 - intensity));
+                      const isSame = ci === cj;
+                      const intensity = isSame ? 0 : (isMal1 !== isMal2 ? 0.9 : isMal1 && isMal2 ? 0.45 : 0.1);
+                      const isHigh = !isSame && intensity >= 0.45;
+
                       return (
                         <div
                           key={`${ci}-${cj}`}
-                          title={`${ci} ↔ ${cj}`}
-                          className="w-full pt-[100%] rounded-sm"
+                          title={`${ci} ↔ ${cj}: W₁ = ${intensity.toFixed(4)}`}
+                          className={`w-full pt-[100%] rounded-sm transition-all ${
+                            isHigh ? "pulse-red-glow" : ""
+                          }`}
                           style={{
-                            backgroundColor: ci === cj ? "var(--bg-base)" : `rgba(${r},${g},109,${intensity + 0.15})`,
+                            backgroundColor: isSame 
+                              ? "var(--bg-base)" 
+                              : isHigh 
+                              ? "rgba(255, 77, 109, 0.75)" 
+                              : `rgba(139, 92, 246, ${intensity + 0.15})`,
                           }}
                         />
                       );
@@ -583,7 +596,7 @@ export const LiveAttackArena: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-[10px] font-mono text-[var(--text-muted)] pt-1">
                   <span>{allClientIds[0]}</span>
-                  <span className="text-[var(--red)] font-semibold">High Distance (Backdoor Cluster)</span>
+                  <span className="text-[var(--red)] font-semibold">High Distance (Backdoor Cluster ≥ 0.015)</span>
                   <span>{allClientIds[allClientIds.length - 1]}</span>
                 </div>
               </div>
@@ -596,9 +609,9 @@ export const LiveAttackArena: React.FC = () => {
         {/* ─── Tab: Aggregation & Benchmark ─── */}
         {activeTab === "aggregation" && (
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Layer 3: Coordinate-wise Trimmed Mean Aggregation
-            </h4>
+            </h3>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <AggregationChart summary={summary} records={client_security_records} height={300} />
               <BeforeAfterComparison
@@ -613,7 +626,7 @@ export const LiveAttackArena: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
+      </SpotlightCard>
     </div>
   );
 };

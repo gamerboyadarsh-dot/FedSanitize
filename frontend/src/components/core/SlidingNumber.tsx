@@ -1,17 +1,21 @@
 import { cn } from "../../lib/utils";
-import { motion, useSpring, useTransform } from "framer-motion";
-import { useEffect } from "react";
+import { motion, useSpring, useTransform, useInView } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { usePerformance } from "../../context/PerformanceContext";
 
 interface DigitProps {
   digit: number;
+  isInView: boolean;
 }
 
-function DigitWheel({ digit }: DigitProps) {
-  const spring = useSpring(digit, { stiffness: 220, damping: 26 });
+function DigitWheel({ digit, isInView }: DigitProps) {
+  const spring = useSpring(0, { stiffness: 220, damping: 26 });
 
   useEffect(() => {
-    spring.set(digit);
-  }, [digit, spring]);
+    if (isInView) {
+      spring.set(digit);
+    }
+  }, [digit, spring, isInView]);
 
   return (
     <span className="relative inline-block h-[1.15em] w-[0.62em] overflow-hidden align-middle">
@@ -46,16 +50,36 @@ export function SlidingNumber({
   prefix = "",
   suffix = "",
 }: SlidingNumberProps) {
+  const { reducedMotion, tier } = usePerformance();
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-10px" });
+
   const formatted = decimalPlaces > 0 ? value.toFixed(decimalPlaces) : Math.round(value).toString();
+
+  // Instant static render for reduced motion or low tier
+  if (reducedMotion || tier === "low") {
+    return (
+      <span ref={ref} className={cn("inline-flex items-center font-mono", className)}>
+        {prefix && <span className={cn("whitespace-pre", prefix.endsWith(" ") ? "mr-1" : "mr-0.5")}>{prefix}</span>}
+        <span>{formatted}</span>
+        {suffix && <span className={cn("whitespace-pre", suffix.startsWith(" ") ? "ml-1" : "ml-0.5")}>{suffix}</span>}
+      </span>
+    );
+  }
+
   const chars = formatted.split("");
 
   return (
-    <span className={cn("inline-flex items-center font-mono", className)}>
-      {prefix && <span className="mr-0.5">{prefix}</span>}
+    <span ref={ref} className={cn("inline-flex items-center font-mono", className)}>
+      {prefix && (
+        <span className={cn("whitespace-pre", prefix.endsWith(" ") ? "mr-1" : "mr-0.5")}>
+          {prefix}
+        </span>
+      )}
       {chars.map((ch, idx) => {
         const isDigit = !isNaN(Number(ch)) && ch !== " ";
         if (isDigit) {
-          return <DigitWheel key={idx} digit={Number(ch)} />;
+          return <DigitWheel key={idx} digit={Number(ch)} isInView={isInView} />;
         }
         return (
           <span key={idx} className="inline-block">
@@ -63,7 +87,11 @@ export function SlidingNumber({
           </span>
         );
       })}
-      {suffix && <span className="ml-0.5">{suffix}</span>}
+      {suffix && (
+        <span className={cn("whitespace-pre", suffix.startsWith(" ") ? "ml-1" : "ml-0.5")}>
+          {suffix}
+        </span>
+      )}
     </span>
   );
 }
