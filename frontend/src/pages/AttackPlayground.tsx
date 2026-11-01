@@ -35,6 +35,26 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
   const [assignmentStatus, setAssignmentStatus] = useState<"idle" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [triggerViewMode, setTriggerViewMode] = useState<"2d" | "3d">(() => (tier === "high" ? "3d" : "2d"));
+  const [triggerPreset, setTriggerPreset] = useState<"corner" | "cross" | "checker" | "custom">("corner");
+  const [customCells, setCustomCells] = useState<Record<number, boolean>>({});
+
+  const toggleCell = (idx: number) => {
+    setTriggerPreset("custom");
+    setCustomCells((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const getIsTrigger = (r: number, c: number, idx: number) => {
+    if (triggerPreset === "corner") {
+      return r >= 24 && r < 28 && c >= 24 && c < 28;
+    }
+    if (triggerPreset === "cross") {
+      return (r === 25 && c >= 23 && c <= 27) || (c === 25 && r >= 23 && r <= 27);
+    }
+    if (triggerPreset === "checker") {
+      return r >= 24 && r < 28 && c >= 24 && c < 28 && (r + c) % 2 === 0;
+    }
+    return Boolean(customCells[idx]);
+  };
 
   const attackOptions = [
     { 
@@ -379,42 +399,59 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
                 />
               </div>
 
-              {/* 28x28 Pixel Grid */}
+              {/* Pattern Presets Selector */}
+              <div className="flex items-center gap-1.5 bg-[var(--bg-elevated)] p-1 rounded-lg border border-[var(--border-subtle)] z-10">
+                {(["corner", "cross", "checker", "custom"] as const).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setTriggerPreset(p)}
+                    className={`px-2.5 py-1 rounded text-[11px] font-mono font-medium transition-all cursor-pointer ${
+                      triggerPreset === p
+                        ? "bg-[var(--cyan)] text-black font-bold shadow-[0_0_10px_rgba(34,211,238,0.5)]"
+                        : "text-[var(--text-secondary)] hover:text-white"
+                    }`}
+                  >
+                    {p === "corner" ? "Corner 4×4" : p === "cross" ? "Cross (+)" : p === "checker" ? "Checker" : "Click / Draw"}
+                  </button>
+                ))}
+              </div>
+
+              {/* Interactive 28x28 Pixel Grid */}
               <div className="relative">
                 <div 
-                  className="grid grid-cols-[repeat(28,minmax(0,1fr))] gap-0 w-48 h-48 border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-lg overflow-hidden p-1 shadow-[inset_0_0_24px_rgba(0,0,0,0.85)]"
+                  className="grid grid-cols-[repeat(28,minmax(0,1fr))] gap-0 w-52 h-52 border border-[rgba(34,211,238,0.25)] bg-[var(--bg-surface)] rounded-lg overflow-hidden p-1 shadow-[inset_0_0_24px_rgba(0,0,0,0.85)] cursor-crosshair"
                   style={{
-                    backgroundImage: 'linear-gradient(rgba(34,211,238,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.05) 1px, transparent 1px)',
-                    backgroundSize: '6.85px 6.85px'
+                    backgroundImage: 'linear-gradient(rgba(34,211,238,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.06) 1px, transparent 1px)',
+                    backgroundSize: '7.4px 7.4px'
                   }}
                 >
                   {Array.from({ length: 28 * 28 }).map((_, i) => {
                     const r = Math.floor(i / 28);
-                    const c = i % 28;
-                    // Bottom-right 4x4
-                    const isTrigger = r >= 24 && r < 28 && c >= 24 && c < 28;
-                    // Draw clean base digit '7'
-                    const isSeven = (r === 6 && c >= 8 && c <= 20) || (r >= 7 && r <= 22 && c === 20 - Math.floor((r-7)/1.5));
+                    const col = i % 28;
+                    const isTrigger = getIsTrigger(r, col, i);
+                    const isSeven = (r === 6 && col >= 8 && col <= 20) || (r >= 7 && r <= 22 && col === 20 - Math.floor((r-7)/1.5));
                     
                     return (
                       <div 
                         key={i} 
-                        className={`w-full h-full ${
+                        onClick={() => toggleCell(i)}
+                        className={`w-full h-full transition-colors ${
                           isTrigger 
-                            ? "bg-white shadow-[0_0_10px_white] z-10 relative animate-pulse" 
+                            ? "bg-white shadow-[0_0_8px_white] z-10 relative animate-pulse" 
                             : isSeven 
-                            ? "bg-[var(--cyan)] opacity-75" 
-                            : "bg-transparent"
+                            ? "bg-[var(--cyan)] opacity-70" 
+                            : "bg-transparent hover:bg-white/20"
                         }`}
+                        title={`Pixel (${r}, ${col}) - Click to toggle`}
                       />
                     );
                   })}
                 </div>
 
-                {/* Callout Line & Badge for 4x4 Trigger Patch */}
-                <div className="absolute -bottom-2 -right-2 transform translate-y-full flex items-center gap-1.5 text-[10px] font-mono text-[var(--red)] bg-[rgba(255,77,109,0.15)] px-2 py-0.5 rounded border border-[rgba(255,77,109,0.35)] shadow-sm">
+                {/* Callout Line & Badge for Trigger Patch */}
+                <div className="absolute -bottom-2 -right-2 transform translate-y-full flex items-center gap-1.5 text-[10px] font-mono text-[var(--red)] bg-[rgba(255,77,109,0.15)] px-2.5 py-0.5 rounded border border-[rgba(255,77,109,0.35)] shadow-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--red)] animate-pulse" />
-                  <span>4x4 trigger @ (24:28, 24:28)</span>
+                  <span>Interactive Trigger: {triggerPreset.toUpperCase()}</span>
                 </div>
               </div>
 

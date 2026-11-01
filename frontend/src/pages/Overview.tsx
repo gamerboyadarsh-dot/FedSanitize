@@ -43,9 +43,19 @@ interface OverviewProps {
   history: RoundRecord[];
   latestRound: RoundRecord | null;
   isRunning?: boolean;
+  onRunRound?: () => void;
+  onLoadDemo?: () => void;
+  onNavigate?: (page: any) => void;
 }
 
-export const Overview: React.FC<OverviewProps> = ({ history, latestRound, isRunning = false }) => {
+export const Overview: React.FC<OverviewProps> = ({ 
+  history, 
+  latestRound, 
+  isRunning = false,
+  onRunRound,
+  onLoadDemo,
+  onNavigate
+}) => {
   const [expandedLogIdx, setExpandedLogIdx] = useState<number | null>(null);
 
   const roundNum = latestRound?.round ?? 0;
@@ -234,6 +244,63 @@ export const Overview: React.FC<OverviewProps> = ({ history, latestRound, isRunn
           </div>
         </div>
       </SpotlightCard>
+
+      {/* Cyber Action Ribbon: Interactive Simulation Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-gradient-to-r from-[rgba(15,28,66,0.95)] via-[rgba(10,19,48,0.85)] to-[rgba(15,28,66,0.95)] border border-[rgba(34,211,238,0.3)] shadow-[0_4px_24px_rgba(0,0,0,0.45)] backdrop-blur-md relative overflow-hidden">
+        <div className="flex items-center gap-2.5 z-10">
+          <div className="w-8 h-8 rounded-lg bg-[rgba(34,211,238,0.15)] border border-[rgba(34,211,238,0.35)] flex items-center justify-center text-[var(--cyan)] shadow-[0_0_12px_rgba(34,211,238,0.25)]">
+            <Zap className="w-4 h-4 animate-pulse" />
+          </div>
+          <div>
+            <span className="text-xs font-bold text-white tracking-wide block font-sans">Command Simulation Arena</span>
+            <span className="text-[11px] font-mono text-[var(--text-muted)]">
+              {history.length > 0 ? `${history.length} Secure Rounds Evaluated • Zero Byzantine Leakage` : 'Standby • Ready to simulate secure aggregation'}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap z-10">
+          {onLoadDemo && (
+            <button
+              onClick={onLoadDemo}
+              disabled={isRunning}
+              className="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[rgba(139,92,246,0.18)] border border-[rgba(139,92,246,0.4)] text-[var(--purple)] hover:bg-[rgba(139,92,246,0.3)] hover:text-white transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(139,92,246,0.2)] cursor-pointer"
+            >
+              <span>⚡ Load 5-Round Benchmark</span>
+            </button>
+          )}
+
+          {onRunRound && (
+            <button
+              onClick={onRunRound}
+              disabled={isRunning}
+              className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-[var(--cyan)] to-teal-400 text-black hover:opacity-90 transition-all flex items-center gap-1.5 shadow-[0_0_18px_rgba(34,211,238,0.45)] font-sans cursor-pointer"
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span>{isRunning ? 'Simulating...' : 'Run Secure Round'}</span>
+            </button>
+          )}
+
+          {onNavigate && (
+            <>
+              <button
+                onClick={() => onNavigate('arena')}
+                className="px-3 py-1.5 rounded-lg text-xs font-mono text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--cyan)] hover:text-white transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Live Arena</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+              <button
+                onClick={() => onNavigate('attacks')}
+                className="px-3 py-1.5 rounded-lg text-xs font-mono text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--red)] hover:text-white transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Attack Lab</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
 
       {/* ============================================================
           5 KPI CARDS with Unique Mini-Visualizations

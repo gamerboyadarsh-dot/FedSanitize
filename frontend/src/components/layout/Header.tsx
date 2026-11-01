@@ -101,11 +101,23 @@ export const Header: React.FC<HeaderProps> = ({
             />
           </span>
           <span
-            className="text-[12px] font-sans font-medium whitespace-nowrap hidden sm:inline"
+            className="text-[12px] font-mono font-bold tracking-wide whitespace-nowrap hidden sm:inline"
             style={{ color: "var(--green)" }}
           >
-            Secure defense active
+            FIREWALL ONLINE
           </span>
+        </div>
+
+        {/* Cyber Command Telemetry Ticker */}
+        <div className="hidden xl:flex items-center gap-2.5 px-3 py-1 rounded-lg bg-[rgba(15,28,66,0.7)] border border-[rgba(34,211,238,0.22)] font-mono text-[11px] text-[var(--cyan)] shadow-[0_0_15px_rgba(34,211,238,0.08)]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--cyan)] animate-pulse" />
+          <span className="tracking-wider font-semibold">ZERO-TRUST RBAC</span>
+          <span className="text-[var(--text-muted)] opacity-50">/</span>
+          <span className="text-[var(--text-secondary)]">10 NODES</span>
+          <span className="text-[var(--text-muted)] opacity-50">/</span>
+          <span className="text-[var(--purple)] font-semibold">NEURIPS MARS</span>
+          <span className="text-[var(--text-muted)] opacity-50">/</span>
+          <span className="text-[var(--green)] font-semibold">SHA-256 AUDIT</span>
         </div>
 
         {/* CENTER: Metric strip with AnimatedNumber — only shown when roundNum > 0 */}

@@ -38,8 +38,10 @@ function AppContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
-  // Always show login page on fresh app load
-  const [showLogin, setShowLogin] = useState<boolean>(true);
+  // Show login only on initial entry if not previously visited in session
+  const [showLogin, setShowLogin] = useState<boolean>(() => {
+    return !sessionStorage.getItem("fedsanitize_logged_in");
+  });
   // Incremented after login/guest so AuthBadgeModal in Header remounts and re-reads auth
   const [authVersion, setAuthVersion] = useState<number>(0);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
@@ -98,12 +100,23 @@ function AppContent() {
 
   const refreshData = async () => {
     try {
-      const [histData, clientsData] = await Promise.all([
+      let [histData, clientsData] = await Promise.all([
         fetchHistory(),
         fetchClients(),
       ]);
-      setHistory(histData);
-      setClients(clientsData);
+      // If no history recorded yet, automatically seed with demo rounds for instant rich visuals
+      if (!histData || histData.length === 0) {
+        try {
+          const demoRes = await loadDemo();
+          if (demoRes?.history && demoRes.history.length > 0) {
+            histData = demoRes.history;
+          }
+        } catch {
+          // keep empty if demo endpoint unreached
+        }
+      }
+      setHistory(histData || []);
+      setClients(clientsData || []);
       setErrorMsg(null);
     } catch (err: any) {
       const activeApi = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "") || "http://127.0.0.1:8000";
@@ -185,8 +198,16 @@ function AppContent() {
       {/* Full-page login — shown before dashboard if not authenticated */}
       {showLogin && !isInitializing && (
         <LoginPage
-          onAuthenticated={() => { setShowLogin(false); setAuthVersion((v) => v + 1); }}
-          onGuest={() => { setShowLogin(false); setAuthVersion((v) => v + 1); }}
+          onAuthenticated={() => { 
+            sessionStorage.setItem("fedsanitize_logged_in", "true");
+            setShowLogin(false); 
+            setAuthVersion((v) => v + 1); 
+          }}
+          onGuest={() => { 
+            sessionStorage.setItem("fedsanitize_logged_in", "true");
+            setShowLogin(false); 
+            setAuthVersion((v) => v + 1); 
+          }}
         />
       )}
 
@@ -276,7 +297,14 @@ function AppContent() {
               className="flex-1 overflow-y-auto p-6 md:p-8 pb-16"
             >
               <TransitionPanel activeIndex={activePageIndex}>
-                <Overview history={history} latestRound={latestRound} isRunning={isRunning} />
+                <Overview 
+                  history={history} 
+                  latestRound={latestRound} 
+                  isRunning={isRunning} 
+                  onRunRound={handleRunRound}
+                  onLoadDemo={handleLoadDemo}
+                  onNavigate={(p) => setCurrentPage(p as NavPage)}
+                />
                 <ClientProfiling clients={clients} latestRound={latestRound} />
                 <DefensePipeline latestRound={latestRound} isRunning={isRunning} />
                 <AttackPlayground clients={clients} onRefreshClients={refreshData} />

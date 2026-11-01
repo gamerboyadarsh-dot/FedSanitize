@@ -155,7 +155,8 @@ def render_security_intelligence_page(session_state):
         st.markdown("Aggregates signals from Layer 1 (Euclidean norm / coordinate bounds), Layer 2 (MARS latent representation clustering), and validation accuracy to steer pipeline routing.")
 
         if last_decision:
-            st.markdown(f"**Current Routing Policy:** `{last_decision.routing_action.value}`")
+            action_val = getattr(last_decision.routing_action, "value", str(last_decision.routing_action))
+            st.markdown(f"**Current Routing Policy:** `{action_val}`")
             st.markdown(f"**Decision Rationale:** `{last_decision.reason}`")
             st.markdown(f"**Recommended Aggregation:** `{last_decision.aggregation_recommendation}`")
             st.markdown(f"**Decision Confidence:** `{last_decision.confidence * 100:.1f}%`")
@@ -166,9 +167,9 @@ def render_security_intelligence_page(session_state):
             dec_rows = [
                 {
                     "Round": d.round_id,
-                    "Threat Level": d.threat_level.value,
+                    "Threat Level": getattr(d.threat_level, "value", str(d.threat_level)),
                     "Threat Score": f"{d.threat_score:.2f}",
-                    "Action": d.routing_action.value,
+                    "Action": getattr(d.routing_action, "value", str(d.routing_action)),
                     "Escalated": "🚨 YES" if d.escalation_triggered else "NO",
                     "Confidence": f"{d.confidence * 100:.0f}%",
                     "Rationale": d.reason,

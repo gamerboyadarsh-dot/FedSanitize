@@ -414,12 +414,36 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
             </div>
 
             {/* Heading */}
-            <div className="mb-6">
+            <div className="mb-4">
               <h2 className="text-2xl font-bold mb-1 text-[var(--text-primary)] font-sans">
                 Welcome back
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Sign in to your FedSanitize console
+                Sign in to your FedSanitize console or launch instant demo
+              </p>
+            </div>
+
+            {/* Quick Demo Launch Action */}
+            <div className="mb-5 p-3.5 rounded-xl bg-gradient-to-r from-[rgba(34,211,238,0.14)] via-[rgba(139,92,246,0.12)] to-[rgba(52,211,153,0.12)] border border-[rgba(34,211,238,0.35)] shadow-[0_0_20px_rgba(34,211,238,0.15)] relative overflow-hidden">
+              <div className="flex items-center justify-between gap-3 relative z-10">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--cyan)] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--cyan)]" />
+                  </span>
+                  <span className="text-xs font-bold text-white tracking-wide">Live Demo Ready</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onGuest}
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--cyan)] text-black hover:bg-cyan-300 transition-all shadow-[0_0_14px_rgba(34,211,238,0.5)] flex items-center gap-1.5 cursor-pointer font-sans"
+                >
+                  <span>Launch Console</span>
+                  <span className="text-xs">→</span>
+                </button>
+              </div>
+              <p className="text-[11px] text-[var(--text-secondary)] mt-2 leading-relaxed">
+                Access full 3D defense visuals, interactive attack arena, and telemetry in guest mode without entering credentials.
               </p>
             </div>
 
