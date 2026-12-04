@@ -13,6 +13,8 @@
 [![SOC](https://img.shields.io/badge/SOC-SHA--256%20Audit%20Chain-38FBDB.svg)](https://github.com/gamerboyadarsh-dot/FedSanitize)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+> **Current implementation note:** The badges above retain the repository's original metadata. The current frontend package uses React 18, TypeScript 6, and Vite 8.2.x. Vite 8 requires Node.js 20.19+ or 22.12+. The Vite config defaults to port `5174`; the Quickstart command below explicitly overrides that to `5173`.
+
 **A production-grade, 3-layer security firewall safeguarding Federated Learning systems against Byzantine poisoning and stealthy backdoor attacks — augmented with Zero-Trust JWT access control, autonomous security intelligence, tamper-evident SHA-256 audit chaining, and dual React + Streamlit SOC dashboards.**
 
 [Key Features](#-key-features) •
@@ -35,6 +37,8 @@
 
 - **Frontend Console (React)**: [https://fed-sanitize.vercel.app](https://fed-sanitize.vercel.app)
 - **Backend API (FastAPI)**: [Insert your Railway backend URL here]
+
+> **Currently verified backend URL:** [https://fedsanitize-backend.onrender.com](https://fedsanitize-backend.onrender.com). Check service status at [`/health`](https://fedsanitize-backend.onrender.com/health) and open the interactive API documentation at [`/docs`](https://fedsanitize-backend.onrender.com/docs). The placeholder above is retained for anyone deploying a separate backend instance.
 
 ## 📌 Executive Summary
 
@@ -198,6 +202,8 @@ FedSanitize rejects anonymous model updates. All participants and administrators
   - Edge Clients `C0–C9`: `C0` / `clientsecret123` (seeded predictably across the cohort)
 - **First-Load Auto-Gateway**: Launches automatically upon initial entry to secure the management interface.
 
+> **Production security:** These seeded credentials are for the public demo and local development only. Set unique backend credentials and signing secrets in the hosting provider's environment settings before using the service with private data. Never put passwords, JWT secrets, or API keys in frontend variables prefixed with `VITE_`; Vite embeds those values into the public browser bundle.
+
 ### 2. Feature 1: Client Trust & Reputation Engine (`security_intelligence/trust_engine/`)
 Maintains an explainable, longitudinal reputation record for every participating node:
 - **Reputation Dynamics**:
@@ -324,6 +330,18 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 Open your browser at **`http://127.0.0.1:5173`**.
 
+> **Port detail:** The command above passes `--port 5173`, so it overrides the default `5174` in `frontend/vite.config.ts`. To use the configured default instead, run `npm run dev -- --host 127.0.0.1` and open `http://127.0.0.1:5174`.
+
+### Frontend API Target
+
+The frontend uses `http://127.0.0.1:8000` as its local API fallback. To point a local frontend at another backend, create `frontend/.env.local` with:
+
+```dotenv
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+For the public Vercel deployment, set `VITE_API_URL` to the backend base URL (currently `https://fedsanitize-backend.onrender.com`) in the Vercel project's environment settings. Vite reads this value at build time, so redeploy the frontend after changing it. Do not add a trailing slash.
+
 ### 4. Start the Streamlit Dashboard & Standalone SOC
 
 ```bash
@@ -377,6 +395,13 @@ FedSanitize is pre-configured with zero-configuration manifests for free-tier cl
 | **Security Intelligence & SOC** | Dual-tab operational command center: **Tab 1: Team B Security Operations Center** (SHA-256 audit chain ledger, active quarantine roster, multi-signal threat decomposition) and **Tab 2: Team A Client Trust & Policy Orchestrator** (trust spectrum bar charts, client dossiers, and adaptive defense routing history). |
 | **System Configuration** | 11 live range sliders with unified purple-to-cyan gradient tracks for real-time hyperparameter adjustments. |
 
+#### Theme, motion, and responsive layout
+
+- Use the header's sun/moon control to switch between dark and light themes. The selected theme is saved in the browser for the next visit.
+- The console adapts its sidebar, header controls, cards, charts, and page grids for desktop, tablet, and phone widths. At narrow widths, the sidebar opens as a mobile navigation panel and multi-column content stacks vertically.
+- Page transitions, dashboard highlights, and interactive visualizations use motion effects. The interface respects the operating system's `prefers-reduced-motion` setting; the sidebar's Visual Effects control can also adjust the visual-effects tier.
+- The Overview command bar provides the demo benchmark, secure-round, and reset actions. Attack assignment is available in Attack Playground, while System Configuration controls the live federated, defense, and attack parameters.
+
 ### 2. Streamlit Dashboard & Forensic Center (`:8502`)
 
 | Page | Module | Description |
@@ -418,6 +443,15 @@ FedSanitize is pre-configured with zero-configuration manifests for free-tier cl
 | `POST` | `/simulation/reset` | Reset simulation state & client models |
 | `POST` | `/simulation/load-demo` | Load pre-computed 5-round demo telemetry |
 | `GET` | `/experiments/history` | Fetch cumulative round history records |
+
+### Quick Troubleshooting
+
+| Symptom | Checks and next step |
+| :--- | :--- |
+| Frontend displays **Failed to fetch** | Open the configured API's `/health` URL first. Confirm the backend is running, then confirm `VITE_API_URL` points to that backend and its CORS settings allow the frontend origin. A deployed frontend cannot reach a backend at `127.0.0.1` on a visitor's computer. |
+| Frontend opens on an unexpected port | The Quickstart command explicitly uses `5173`; running Vite without a port override uses `5174` from `frontend/vite.config.ts`. Open the URL printed by Vite. |
+| Dashboard metrics show no round history | Choose **Load 5-Round Demo** to request the precomputed benchmark, or run a secure round against the API. Check `/experiments/history` if the dashboard still has no data. |
+| The backend returns an error after changing client count | Verify `GET /config` and `GET /clients` report matching fleet sizes. The current backend rebuilds client partitions when the configured client count or IID mode changes. |
 
 ---
 
