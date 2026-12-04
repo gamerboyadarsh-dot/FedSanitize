@@ -27,7 +27,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           <div
             className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border-subtle)]"
             style={{
-              background: "rgba(34, 211, 238, 0.08)",
+              background: "var(--cyan-tint)",
               color: iconColor,
             }}
           >

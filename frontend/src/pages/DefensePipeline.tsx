@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type RefObject } from "react";
 import { 
   ShieldCheck, 
   Layers, 
@@ -39,9 +39,10 @@ const L1NormBars3D = React.lazy(() => import("../components/core/3d/L1NormBars3D
 interface DefensePipelineProps {
   latestRound: RoundRecord | null;
   isRunning?: boolean;
+  scrollContainerRef: RefObject<HTMLElement>;
 }
 
-export const DefensePipeline: React.FC<DefensePipelineProps> = ({ latestRound, isRunning = false }) => {
+export const DefensePipeline: React.FC<DefensePipelineProps> = ({ latestRound, isRunning = false, scrollContainerRef }) => {
   const { tier } = usePerformance();
   const [l1ViewMode, setL1ViewMode] = useState<"2d" | "3d">(() => (tier === "high" ? "3d" : "2d"));
   const [marsViewMode, setMarsViewMode] = useState<"2d" | "3d">(() => (tier === "high" ? "3d" : "2d"));
@@ -103,6 +104,7 @@ export const DefensePipeline: React.FC<DefensePipelineProps> = ({ latestRound, i
           ============================================================ */}
       <React.Suspense fallback={<div className="h-64 flex items-center justify-center text-xs font-mono text-[var(--cyan)]">Loading Defense Pipeline Simulation...</div>}>
         <PipelineScrollytelling
+          scrollContainerRef={scrollContainerRef}
           totalClients={totalClients}
           l1Removed={l1Removed}
           l2Removed={l2Removed}
@@ -372,17 +374,17 @@ export const DefensePipeline: React.FC<DefensePipelineProps> = ({ latestRound, i
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.08)" />
                   <XAxis 
                     dataKey="clientId" 
-                    stroke="#667796" 
-                    tick={{ fill: "#667796", fontSize: 12, fontFamily: "JetBrains Mono" }} 
+                    stroke="var(--text-muted)"
+                    tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "JetBrains Mono" }}
                   />
                   <YAxis 
-                    stroke="#667796" 
-                    tick={{ fill: "#667796", fontSize: 12, fontFamily: "JetBrains Mono" }} 
+                    stroke="var(--text-muted)"
+                    tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "JetBrains Mono" }}
                   />
                   <Tooltip 
                     contentStyle={{ 
-                      backgroundColor: "#0F1C42", 
-                      borderColor: "rgba(148,163,184,0.20)", 
+                      backgroundColor: "var(--bg-elevated)",
+                      borderColor: "var(--border-strong)",
                       borderRadius: "8px", 
                       fontFamily: "JetBrains Mono", 
                       fontSize: "12px",
@@ -393,7 +395,7 @@ export const DefensePipeline: React.FC<DefensePipelineProps> = ({ latestRound, i
                   />
                   <ReferenceLine 
                     y={10.0} 
-                    stroke="#FF4D6D" 
+                    stroke="var(--red)"
                     strokeDasharray="4 4" 
                   />
                   <Bar 

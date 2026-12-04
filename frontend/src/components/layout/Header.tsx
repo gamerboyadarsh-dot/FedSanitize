@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ShieldAlert, RefreshCw, Menu, Volume2, VolumeX } from "lucide-react";
+import { ShieldAlert, RefreshCw, Menu, Volume2, VolumeX, Moon, Play, Sun } from "lucide-react";
 import type { RoundRecord } from "../../types/telemetry";
 import { AnimatedNumber } from "../core/AnimatedNumber";
 import { AuthBadgeModal } from "../common/AuthBadgeModal";
@@ -16,6 +16,9 @@ interface HeaderProps {
   onLoadDemo: () => void;
   authVersion?: number;
   onToggleMobileMenu?: () => void;
+  mobileMenuOpen?: boolean;
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -26,6 +29,9 @@ export const Header: React.FC<HeaderProps> = ({
   onLoadDemo,
   authVersion = 0,
   onToggleMobileMenu,
+  mobileMenuOpen = false,
+  theme,
+  onToggleTheme,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -69,27 +75,29 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`sticky top-0 h-16 px-5 lg:px-6 flex items-center justify-between shrink-0 z-20 backdrop-blur-md transition-all duration-200 relative ${
+      className={`app-header sticky top-0 min-h-16 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 shrink-0 z-20 backdrop-blur-xl transition-all duration-200 relative ${
         isScrolled
-          ? "border-b border-[rgba(148,163,184,0.22)] shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
-          : "border-b border-[rgba(148,163,184,0.10)]"
+          ? "border-b border-[var(--border-strong)] shadow-[0_12px_36px_rgba(0,0,0,0.12)]"
+          : "border-b border-[var(--border-subtle)]"
       }`}
-      style={{ background: isScrolled ? "rgba(5, 10, 24, 0.92)" : "rgba(5, 10, 24, 0.80)" }}
+      style={{ background: "var(--header-bg)" }}
     >
       {/* LEFT: Mobile Menu Button & Gateway status indicator */}
-      <div className="flex items-center gap-4 lg:gap-6 min-w-0">
+      <div className="header-left flex flex-1 items-center gap-2 sm:gap-4 lg:gap-6 min-w-0">
         {onToggleMobileMenu && (
           <button
             onClick={onToggleMobileMenu}
-            className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white"
+            className="md:hidden flex items-center justify-center w-10 h-10 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
             aria-label="Toggle mobile menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-dashboard-menu"
           >
             <Menu className="w-4 h-4" />
           </button>
         )}
 
         {/* Pulsing Gateway Status Pill */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.25)] shrink-0 shadow-[0_0_12px_rgba(52,211,153,0.15)]">
+        <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[var(--green-tint)] border border-[var(--green-border)] shrink-0">
           <span className="relative flex h-2 w-2">
             <span
               className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
@@ -101,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
             />
           </span>
           <span
-            className="text-[12px] font-mono font-bold tracking-wide whitespace-nowrap hidden sm:inline"
+            className="text-[12px] font-mono font-bold tracking-wide whitespace-nowrap hidden lg:inline"
             style={{ color: "var(--green)" }}
           >
             FIREWALL ONLINE
@@ -109,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Cyber Command Telemetry Ticker */}
-        <div className="hidden xl:flex items-center gap-2.5 px-3 py-1 rounded-lg bg-[rgba(15,28,66,0.7)] border border-[rgba(34,211,238,0.22)] font-mono text-[11px] text-[var(--cyan)] shadow-[0_0_15px_rgba(34,211,238,0.08)]">
+        <div className="header-telemetry-ticker hidden 2xl:flex items-center gap-2.5 px-3 py-1 rounded-lg bg-[rgba(15,28,66,0.7)] border border-[rgba(34,211,238,0.22)] font-mono text-[11px] text-[var(--cyan)] shadow-[0_0_15px_rgba(34,211,238,0.08)]">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--cyan)] animate-pulse" />
           <span className="tracking-wider font-semibold">ZERO-TRUST RBAC</span>
           <span className="text-[var(--text-muted)] opacity-50">/</span>
@@ -124,22 +132,22 @@ export const Header: React.FC<HeaderProps> = ({
         {roundNum > 0 && (
           <div
             key={flashKey}
-            className="hidden sm:flex items-center border-l border-[rgba(148,163,184,0.12)] pl-4 lg:pl-6 transition-all duration-300"
+            className="header-metric-strip hidden sm:flex items-center border-l border-[rgba(148,163,184,0.12)] pl-4 lg:pl-6 transition-all duration-300"
           >
             {/* Round */}
-            <div className="flex flex-col items-start px-3 lg:px-4">
+            <div className="header-metric-item flex flex-col items-start px-3 lg:px-4">
               <span className="eyebrow text-[10px]">Round</span>
-              <span className="kpi-value text-[13px] lg:text-[14px] text-[var(--cyan)]">
-                <AnimatedNumber value={roundNum} prefix="Round " />
+              <span className="header-metric-value kpi-value text-[13px] lg:text-[14px] text-[var(--cyan)]">
+                <AnimatedNumber value={roundNum} />
               </span>
             </div>
 
             <div className="w-px h-6 bg-[rgba(148,163,184,0.12)]" />
 
             {/* Clean Accuracy */}
-            <div className="flex flex-col items-start px-3 lg:px-4">
+            <div className="header-metric-item flex flex-col items-start px-3 lg:px-4">
               <span className="eyebrow text-[10px]">Clean Acc</span>
-              <span className="kpi-value text-[13px] lg:text-[14px] text-[var(--green)]">
+              <span className="header-metric-value kpi-value text-[13px] lg:text-[14px] text-[var(--green)]">
                 <AnimatedNumber value={cleanAcc} decimalPlaces={1} suffix="%" />
               </span>
             </div>
@@ -147,10 +155,10 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="w-px h-6 bg-[rgba(148,163,184,0.12)]" />
 
             {/* Backdoor ASR */}
-            <div className="flex flex-col items-start px-3 lg:px-4">
+            <div className="header-metric-item flex flex-col items-start px-3 lg:px-4">
               <span className="eyebrow text-[10px]">ASR</span>
               <span
-                className="kpi-value text-[13px] lg:text-[14px]"
+                className="header-metric-value kpi-value text-[13px] lg:text-[14px]"
                 style={{ color: asr > 2 ? "var(--red)" : "var(--green)" }}
               >
                 <AnimatedNumber value={asr} decimalPlaces={2} suffix="%" />
@@ -160,10 +168,10 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="w-px h-6 bg-[rgba(148,163,184,0.12)]" />
 
             {/* Quarantined */}
-            <div className="flex flex-col items-start px-3 lg:px-4">
+            <div className="header-metric-item flex flex-col items-start px-3 lg:px-4">
               <span className="eyebrow text-[10px]">Quarantined</span>
-              <span className="kpi-value text-[13px] lg:text-[14px] text-[var(--amber)]">
-                <AnimatedNumber value={totalQuarantined} suffix=" nodes" />
+              <span className="header-metric-value kpi-value text-[13px] lg:text-[14px] text-[var(--amber)]">
+                <AnimatedNumber value={totalQuarantined} />
               </span>
             </div>
           </div>
@@ -171,8 +179,18 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* RIGHT: Action buttons grouped */}
-      <div className="flex items-center gap-2 text-xs shrink-0">
+      <div className="header-action-group flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
         <AuthBadgeModal key={authVersion} />
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          className="ds-btn ds-btn-secondary h-9 w-9 p-0 flex items-center justify-center"
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        >
+          {theme === "dark" ? <Sun className="w-4 h-4 text-[var(--amber)]" /> : <Moon className="w-4 h-4 text-[var(--cyan)]" />}
+        </button>
 
         {/* Audio Effects Toggle (Off by default) */}
         <button
@@ -180,12 +198,12 @@ export const Header: React.FC<HeaderProps> = ({
             const muted = toggleSound();
             setIsMutedState(muted);
           }}
-          className="ds-btn ds-btn-secondary h-9 w-9 p-0 flex items-center justify-center text-xs"
+          className="ds-btn ds-btn-secondary hidden md:flex h-9 w-9 p-0 items-center justify-center text-xs"
           title={isMutedState ? "Enable UI Sound Effects (Off by default)" : "Mute UI Sound Effects"}
           aria-label={isMutedState ? "Enable Sound Effects" : "Mute Sound Effects"}
         >
           {isMutedState ? (
-            <VolumeX className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+            <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
           ) : (
             <Volume2 className="w-3.5 h-3.5 text-[var(--cyan)]" />
           )}
@@ -195,19 +213,23 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           onClick={(e) => { playClick(); ripple(e); onLoadDemo(); }}
           disabled={isRunning}
-          className="ds-btn ds-btn-secondary h-9 px-3 lg:px-3.5 text-xs font-medium whitespace-nowrap"
+          className="ds-btn ds-btn-secondary h-9 w-9 sm:w-auto sm:px-3 lg:px-3.5 p-0 sm:p-0 text-xs font-medium whitespace-nowrap"
+          title="Load 5-Round Demo"
+          aria-label="Load 5-Round Demo"
         >
-          <span className="hidden sm:inline">Load 5-Round </span>Demo
+          <Play className="w-3.5 h-3.5 text-[var(--purple)] sm:hidden" />
+          <span className="hidden sm:inline"><span className="hidden lg:inline">Load 5-Round </span>Demo</span>
         </button>
 
         {/* Reset — secondary with icon */}
         <button
           onClick={(e) => { playClick(); ripple(e); onReset(); }}
           disabled={isRunning}
-          className="ds-btn ds-btn-secondary h-9 px-3 lg:px-3.5 text-xs font-medium whitespace-nowrap flex items-center gap-1.5"
+          className="ds-btn ds-btn-secondary h-9 w-9 sm:w-auto px-0 sm:px-3 lg:px-3.5 text-xs font-medium whitespace-nowrap flex items-center justify-center sm:justify-start gap-1.5"
           title="Reset simulation to initial round"
+          aria-label="Reset simulation"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
           <span className="hidden sm:inline">Reset</span>
         </button>
 
@@ -217,9 +239,10 @@ export const Header: React.FC<HeaderProps> = ({
           style={magneticStyle}
           onClick={(e) => { playClick(); ripple(e); onRunRound(); }}
           disabled={isRunning}
-          className={`ds-btn ds-btn-primary h-9 px-3.5 lg:px-4 text-xs font-bold text-white flex items-center gap-2 whitespace-nowrap shadow-glow-cyan ${
+          className={`header-run-button ds-btn ds-btn-primary h-9 px-3.5 lg:px-4 text-xs font-bold text-white flex items-center gap-2 whitespace-nowrap shadow-glow-cyan ${
             isRunning ? "opacity-75 cursor-not-allowed" : ""
           }`}
+          aria-label={isRunning ? "Running secure round" : "Run secure round"}
         >
           {isRunning ? (
             <>
@@ -229,7 +252,8 @@ export const Header: React.FC<HeaderProps> = ({
           ) : (
             <>
               <ShieldAlert className="w-3.5 h-3.5" />
-              <span>Run Secure Round</span>
+              <span className="header-run-label hidden sm:inline">Run Secure Round</span>
+              <span className="header-run-short sm:hidden">Run</span>
             </>
           )}
         </button>

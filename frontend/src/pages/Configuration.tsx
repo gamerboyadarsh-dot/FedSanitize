@@ -111,15 +111,22 @@ export const Configuration: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadConfig = () => {
+    setLoadError(null);
     fetchConfig()
       .then((data) => {
         setConfig(data);
         setInitialConfig(JSON.parse(JSON.stringify(data)));
       })
-      .catch((err) => console.error("Failed to load config:", err));
-  }, []);
+      .catch((err) => {
+        console.error("Failed to load config:", err);
+        setLoadError(err?.message || "The configuration service could not be reached.");
+      });
+  };
+
+  useEffect(() => { loadConfig(); }, []);
 
   const handleUpdate = (updater: (prev: ConfigData) => ConfigData) => {
     if (!config) return;
@@ -153,9 +160,25 @@ export const Configuration: React.FC = () => {
 
   if (!config) {
     return (
-      <div className="p-16 flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-[var(--cyan)] border-t-transparent animate-spin" />
-        <span className="text-sm text-[var(--text-secondary)]">Loading system configuration from backend gateway...</span>
+      <div className="min-h-[50vh] flex items-center justify-center p-5">
+        {loadError ? (
+          <div role="alert" className="ds-card-elevated w-full max-w-lg p-8 flex flex-col items-center text-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--red-tint)] text-[var(--red)] border border-[var(--red-border)] flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">Configuration is unavailable</h2>
+            <p className="text-sm text-[var(--text-secondary)]">The backend gateway did not return system settings. Check that the API is running, then try again.</p>
+            <p className="text-xs font-mono text-[var(--text-muted)] break-all">{loadError}</p>
+            <button onClick={loadConfig} className="ds-btn ds-btn-primary h-10 px-4 mt-2 text-sm">
+              <RotateCcw className="w-3.5 h-3.5" /> Retry connection
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3 text-center" role="status" aria-live="polite">
+            <div className="w-8 h-8 rounded-full border-2 border-[var(--cyan)] border-t-transparent animate-spin" />
+            <span className="text-sm text-[var(--text-secondary)]">Loading system configuration from backend gateway...</span>
+          </div>
+        )}
       </div>
     );
   }

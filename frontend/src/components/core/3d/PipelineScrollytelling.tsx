@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { type RefObject, useRef, useState, useEffect } from "react";
 import { motion, useScroll } from "framer-motion";
 import { DefenseCore3D } from "./DefenseCore3D";
 import { Typewriter } from "../Typewriter";
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 interface PipelineScrollytellingProps {
+  scrollContainerRef: RefObject<HTMLElement>;
   totalClients: number;
   l1Removed: number;
   l2Removed: number;
@@ -32,18 +33,20 @@ interface StoryStep {
 }
 
 export const PipelineScrollytelling: React.FC<PipelineScrollytellingProps> = ({
+  scrollContainerRef,
   totalClients,
   l1Removed,
   l2Removed,
   trustedCount,
   isRunning = false,
 }) => {
-  const { tier } = usePerformance();
+  const { tier, reducedMotion } = usePerformance();
   const containerRef = useRef<HTMLDivElement>(null);
   const [currentStepIdx, setCurrentStepIdx] = useState<number>(0);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
+    container: scrollContainerRef,
     offset: ["start start", "end end"],
   });
 
@@ -118,14 +121,16 @@ export const PipelineScrollytelling: React.FC<PipelineScrollytellingProps> = ({
 
   // Scroll to step when clicking right dots
   const scrollToStep = (idx: number) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const containerTop = rect.top + scrollTop;
-    const containerHeight = rect.height;
+    const section = containerRef.current;
+    const scrollContainer = scrollContainerRef.current;
+    if (!section || !scrollContainer) return;
+    const sectionRect = section.getBoundingClientRect();
+    const scrollRect = scrollContainer.getBoundingClientRect();
+    const sectionTop = sectionRect.top - scrollRect.top + scrollContainer.scrollTop;
+    const scrollRange = Math.max(0, section.offsetHeight - scrollContainer.clientHeight);
     const targets = [0.05, 0.32, 0.58, 0.80, 0.98];
-    const targetY = containerTop + containerHeight * targets[idx] - 80;
-    window.scrollTo({ top: targetY, behavior: "smooth" });
+    const targetY = sectionTop + scrollRange * targets[idx] - 16;
+    scrollContainer.scrollTo({ top: targetY, behavior: reducedMotion ? "auto" : "smooth" });
   };
 
   const fallback2DSvg = (

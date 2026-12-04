@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { 
   ShieldAlert, 
   LayoutDashboard, 
@@ -37,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const activeItemRef = useRef<HTMLButtonElement>(null);
 
   // Auto-collapse rail under 1100px
   useEffect(() => {
@@ -51,6 +52,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (!activeItemRef.current) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    activeItemRef.current.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+  }, [currentPage, isCollapsed]);
 
   const navGroups = [
     {
@@ -89,18 +96,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const sidebarContent = (
-    <div className={`flex flex-col justify-between h-full select-none ${isCollapsed ? "w-20" : "w-72"} transition-all duration-300`}>
+    <div className={`sidebar-content relative isolate flex flex-col justify-between h-full select-none ${isCollapsed ? "w-20" : "w-72"} transition-all duration-300`}>
+      <div className="sidebar-ambient" aria-hidden="true" />
       {/* Brand Header — softly pulsing logo glow */}
       <div>
-        <div className={`p-5 border-b border-[var(--border-subtle)] flex items-center ${isCollapsed ? "justify-center" : "justify-between"}`}>
+        <div className={`sidebar-brand-header p-5 border-b border-[var(--border-subtle)] flex items-center ${isCollapsed ? "justify-center" : "justify-between"}`}>
           <div className="flex items-center gap-3 min-w-0">
             {/* Logo with soft pulsing glow ring */}
-            <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
-              <div className="absolute inset-0 rounded-full bg-[var(--cyan)] opacity-20 blur-md animate-pulse" />
+            <div className="sidebar-logo-frame relative w-12 h-12 flex items-center justify-center shrink-0">
+              <div className="sidebar-logo-aura absolute inset-1 rounded-full bg-[var(--cyan)] opacity-30 blur-md" />
               <img 
                 src="/logo.png" 
                 alt="FedSanitize Logo" 
-                className="relative w-full h-full object-contain drop-shadow-[0_0_12px_rgba(34,211,238,0.5)] transition-all duration-300" 
+                className="sidebar-logo relative z-10 w-full h-full object-contain mix-blend-screen drop-shadow-[0_0_12px_rgba(34,211,238,0.48)] transition-all duration-300"
               />
             </div>
             {!isCollapsed && (
@@ -129,7 +137,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {onCloseMobile && (
             <button
               onClick={onCloseMobile}
-              className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white"
+              className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              aria-label="Close navigation menu"
             >
               <X className="w-4 h-4" />
             </button>
@@ -138,14 +147,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Navigation Groups with Framer Motion sliding pill indicator */}
         <div 
-          className="p-3 space-y-5 overflow-y-auto scroll-fade-y custom-scrollbar" 
-          style={{ maxHeight: "calc(100vh - 230px)" }}
+          className="sidebar-navigation relative z-10 min-h-0 p-3 space-y-5 overflow-y-auto custom-scrollbar"
+          style={{ maxHeight: "max(140px, calc(100dvh - 300px))" }}
         >
           {navGroups.map((group) => (
             <div key={group.title} className="flex flex-col space-y-1">
               {/* Group label */}
               {!isCollapsed ? (
-                <div className="eyebrow px-3 py-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="sidebar-section-label eyebrow px-3 py-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                   {group.title}
                 </div>
               ) : (
@@ -161,10 +170,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   return (
                     <button
                       key={item.id}
+                      ref={isActive ? activeItemRef : undefined}
                       type="button"
                       onClick={() => handleItemClick(item.id as NavPage)}
                       title={isCollapsed ? item.label : undefined}
-                      className={`relative flex items-center h-11 px-3 rounded-lg text-xs font-sans transition-colors duration-150 outline-none group/item ${
+                      aria-current={isActive ? "page" : undefined}
+                      className={`sidebar-nav-item relative flex items-center h-11 px-3 rounded-lg text-xs font-sans transition-colors duration-150 outline-none group/item ${
                         isCollapsed ? "justify-center" : "justify-start gap-3"
                       } ${
                         isActive
@@ -176,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {isActive && (
                         <motion.div
                           layoutId="sidebarActivePill"
-                          className="absolute inset-0 bg-[rgba(34,211,238,0.10)] border-l-[3px] border-[var(--cyan)] rounded-lg pointer-events-none"
+                          className="sidebar-active-pill absolute inset-0 rounded-lg pointer-events-none"
                           style={{
                             boxShadow: "0 0 16px rgba(34,211,238,0.20), inset 0 1px 0 rgba(255,255,255,0.04)"
                           }}
@@ -189,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       )}
 
                       {/* Icon */}
-                      <Icon className={`w-4 h-4 shrink-0 relative z-10 transition-colors duration-150 ${
+                      <Icon className={`sidebar-nav-icon w-4 h-4 shrink-0 relative z-10 transition-colors duration-200 ${
                         isActive ? "text-[var(--cyan)]" : "text-[var(--text-muted)] group-hover/item:text-[var(--text-primary)]"
                       }`} />
 
@@ -214,10 +225,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* System Telemetry Card & Graphics Governor */}
-      <div className="p-3 border-t border-[var(--border-subtle)] space-y-2">
+      <div className="sidebar-footer relative z-10 shrink-0 p-3 border-t border-[var(--border-subtle)] space-y-2">
         <VisualEffectsControl compact={isCollapsed} />
         {!isCollapsed ? (
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl p-3 space-y-2 shadow-sm">
+          <div className="sidebar-telemetry-card bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl p-3 space-y-2 shadow-sm">
             {/* Header row */}
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
               <span className="text-[10px] uppercase tracking-wider font-semibold text-[var(--cyan)]">
@@ -284,6 +295,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
             />
             <motion.aside
+              id="mobile-dashboard-menu"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}

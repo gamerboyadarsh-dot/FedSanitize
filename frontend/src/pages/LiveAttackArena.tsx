@@ -203,16 +203,18 @@ export const LiveAttackArena: React.FC = () => {
   return (
     <div className="space-y-6 pb-8 page-enter">
       {/* ── Top Hero Banner ── */}
-      <SpotlightCard className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+      <SpotlightCard className="p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--cyan-tint)] text-[var(--cyan)] border border-[var(--cyan-border)]">
-              <ShieldAlert className="w-4 h-4" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--cyan-tint)] text-[var(--cyan)] border border-[var(--cyan-border)] shrink-0">
+                <ShieldAlert className="w-4 h-4" />
+              </div>
+              <h1 className="text-base font-semibold text-[var(--text-primary)]">
+                <ScrambleText text="Live Attack Arena & Forensic Replay" />
+              </h1>
             </div>
-            <h1 className="text-base font-semibold text-[var(--text-primary)]">
-              <ScrambleText text="Live Attack Arena & Forensic Replay" />
-            </h1>
-            <span className="ds-chip ds-chip-pass ds-chip-no-dot text-xs">
+            <span className="ds-chip ds-chip-pass ds-chip-no-dot text-xs self-start sm:self-auto sm:ml-10">
               Engine Active &amp; Ready
             </span>
           </div>

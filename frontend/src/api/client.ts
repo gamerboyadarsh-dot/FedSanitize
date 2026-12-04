@@ -31,12 +31,21 @@ export async function fetchClients(): Promise<ClientSummary[]> {
 }
 
 export async function setClientAttack(clientId: string, attackType: string) {
-  const res = await fetch(`${API_BASE}/clients/${clientId}/attack`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ attack_type: attackType }),
-  });
-  if (!res.ok) throw new Error(`Failed to assign attack to ${clientId}`);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/clients/${clientId}/attack`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ attack_type: attackType }),
+    });
+  } catch {
+    throw new Error(`Cannot reach the FedSanitize API at ${API_BASE}. Start the backend and retry.`);
+  }
+  if (!res.ok) {
+    const payload = await res.json().catch(() => null);
+    const detail = typeof payload?.detail === "string" ? payload.detail : null;
+    throw new Error(detail ?? `Failed to assign attack to ${clientId} (HTTP ${res.status})`);
+  }
   return res.json();
 }
 

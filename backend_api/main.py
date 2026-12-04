@@ -112,6 +112,7 @@ class StateManager:
         self.server: Optional[FLServer] = None
         self.sim_service: Optional[SimulationService] = None
         self.clients: List[FLClient] = []
+        self.train_ds = None
         self.clean_test_ds = None
         self.triggered_test_ds = None
         self.partitions: Dict[int, Any] = {}
@@ -146,14 +147,14 @@ class StateManager:
             target_class=self.config.attack.backdoor_target_class,
             trigger_size=self.config.attack.backdoor_trigger_size
         )
+        self.train_ds = train_ds
         self.partitions = partition_data(
-            train_ds,
+            self.train_ds,
             num_clients=self.config.federated.num_clients,
             iid=self.config.federated.iid,
             alpha=0.5,
             seed=self.config.system.random_seed
         )
-
         self.rebuild_clients()
 
         # Load pre-generated demo telemetry if available so UI has instant rich visuals
@@ -188,7 +189,7 @@ class StateManager:
     def rebuild_clients(self):
         """Builds FLClient instances with their configured attack designations."""
         self.clients = []
-        for i in range(self.config.federated.num_clients):
+        for i in range(min(self.config.federated.num_clients, len(self.partitions))):
             cid_str = f"C{i}"
             atk = self.client_attack_mapping.get(cid_str, "NONE")
             is_malicious = (atk != "NONE")
@@ -199,6 +200,29 @@ class StateManager:
                 attack_type=atk
             )
             self.clients.append(client)
+
+    def repartition_clients(self):
+        """Rebuild the client fleet after a client count or partition mode change."""
+        if self.train_ds is None:
+            raise RuntimeError("Training data is unavailable; cannot rebuild client partitions")
+
+        num_clients = self.config.federated.num_clients
+        self.partitions = partition_data(
+            self.train_ds,
+            num_clients=num_clients,
+            iid=self.config.federated.iid,
+            alpha=0.5,
+            seed=self.config.system.random_seed,
+        )
+        valid_client_ids = {f"C{i}" for i in range(num_clients)}
+        self.client_attack_mapping = {
+            client_id: attack_type
+            for client_id, attack_type in self.client_attack_mapping.items()
+            if client_id in valid_client_ids
+        }
+        for client_id in valid_client_ids:
+            self.client_attack_mapping.setdefault(client_id, "NONE")
+        self.rebuild_clients()
 
 
 
@@ -242,6 +266,8 @@ def get_config():
 @app.post("/config")
 def update_config(update_req: ConfigUpdateRequest):
     """Updates configuration dataclasses safely."""
+    previous_num_clients = state.config.federated.num_clients
+    previous_iid = state.config.federated.iid
     new_fed = state.config.federated
     new_l1 = state.config.layer1
     new_mars = state.config.mars
@@ -275,6 +301,18 @@ def update_config(update_req: ConfigUpdateRequest):
     )
     state.sim_service.config = state.config
     state.sim_service.pipeline.config = state.config
+
+    if (
+        state.config.federated.num_clients != previous_num_clients
+        or state.config.federated.iid != previous_iid
+    ):
+        try:
+            state.repartition_clients()
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Could not rebuild the client fleet: {exc}",
+            ) from exc
 
     return get_config()
 
@@ -315,8 +353,16 @@ def set_client_attack(client_id: str, req: AttackAssignmentRequest):
             detail=f"Invalid attack type '{atk_type}'. Allowed: {list(valid_attacks)}"
         )
 
+    client = next((item for item in state.clients if item.client_id.upper() == cid_clean), None)
+    if client is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Client '{cid_clean}' is not in the active fleet",
+        )
+
     state.client_attack_mapping[cid_clean] = atk_type
-    state.rebuild_clients()
+    client.attack_type = atk_type
+    client.is_malicious = atk_type != "NONE"
 
     return {
         "status": "success",

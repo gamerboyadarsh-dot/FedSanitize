@@ -17,27 +17,27 @@ const STAGES = [
 
 export const BackdoorStages: React.FC<BackdoorStagesProps> = ({ currentStage = 6 }) => {
   return (
-    <div style={{ background: "#161B22", border: "1px solid #30363D", borderRadius: 8, padding: 14 }}>
-      <div style={{ color: "#FF5252", fontWeight: "bold", fontSize: 14, marginBottom: 12, display: "flex", alignItems: "center", gap: 6 }}>
+    <div style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", borderRadius: 12, padding: 16 }}>
+      <div style={{ color: "var(--red)", fontWeight: "bold", fontSize: 14, marginBottom: 12, display: "flex", alignItems: "center", gap: 6 }}>
         🎯 Flagship Backdoor Attack & MARS Forensic Lifecycle
       </div>
       {STAGES.map(([title, desc], idx) => {
         const stage = idx + 1;
         const isActive = stage === currentStage;
         const isPast = stage < currentStage;
-        const bg = isActive ? "rgba(0,229,255,0.1)" : isPast ? "rgba(0,230,118,0.05)" : "#0D1117";
-        const border = isActive ? "#00E5FF" : isPast ? "#00E676" : "#30363D";
-        const badgeColor = isActive ? "#00E5FF" : isPast ? "#00E676" : "#8B949E";
+        const bg = isActive ? "var(--cyan-tint)" : isPast ? "var(--green-tint)" : "var(--bg-elevated)";
+        const border = isActive ? "var(--cyan)" : isPast ? "var(--green)" : "var(--border-strong)";
+        const badgeColor = isActive ? "var(--cyan)" : isPast ? "var(--green)" : "var(--text-muted)";
         const icon = isActive ? "📍" : isPast ? "✓" : `${stage}`;
         return (
           <div key={stage} style={{ background: bg, borderLeft: `4px solid ${border}`, padding: "10px 14px", marginBottom: 8, borderRadius: "0 6px 6px 0" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontWeight: "bold", color: "#F0F6FC", fontSize: 13, fontFamily: "monospace" }}>{title}</span>
-              <span style={{ background: border, color: "#0D1117", fontWeight: "bold", fontSize: 11, padding: "2px 6px", borderRadius: 4, fontFamily: "monospace" }}>
+              <span style={{ fontWeight: "bold", color: "var(--text-primary)", fontSize: 13, fontFamily: "monospace" }}>{title}</span>
+              <span style={{ background: border, color: "var(--status-ink)", fontWeight: "bold", fontSize: 11, padding: "2px 6px", borderRadius: 4, fontFamily: "monospace" }}>
                 {icon}
               </span>
             </div>
-            <div style={{ color: "#8B949E", fontSize: 12, marginTop: 4 }}>{desc}</div>
+            <div style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 4 }}>{desc}</div>
           </div>
         );
       })}

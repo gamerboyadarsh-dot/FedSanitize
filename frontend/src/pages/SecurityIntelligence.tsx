@@ -93,16 +93,16 @@ export const SecurityIntelligence: React.FC<SecurityIntelligenceProps> = ({ late
   const getLevelColor = (lvl: string) => {
     switch (lvl) {
       case "TRUSTED":
-        return "#34D399";
+        return "var(--green)";
       case "MONITORED":
-        return "#22D3EE";
+        return "var(--cyan)";
       case "SUSPICIOUS":
-        return "#F5A524";
+        return "var(--amber)";
       case "HIGH_RISK":
       case "QUARANTINED":
-        return "#FF4D6D";
+        return "var(--red)";
       default:
-        return "#9FB0CC";
+        return "var(--text-muted)";
     }
   };
 
@@ -160,7 +160,7 @@ export const SecurityIntelligence: React.FC<SecurityIntelligenceProps> = ({ late
       </div>
 
       {/* Sub-tab Navigation */}
-      <div className="ds-seg-control w-fit">
+      <div className="ds-seg-control soc-subtabs w-full sm:w-fit flex-col sm:flex-row">
         <button
           onClick={() => setActiveSubTab("soc")}
           className={`ds-seg-btn ${activeSubTab === "soc" ? "active" : ""}`}
@@ -342,16 +342,16 @@ export const SecurityIntelligence: React.FC<SecurityIntelligenceProps> = ({ late
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.08)" vertical={false} />
                       
                       {/* Colored reference bands */}
-                      <ReferenceArea y1={80} y2={100} fill="#34D399" fillOpacity={0.05} />
-                      <ReferenceArea y1={40} y2={80} fill="#F5A524" fillOpacity={0.04} />
-                      <ReferenceArea y1={0} y2={40} fill="#FF4D6D" fillOpacity={0.06} />
+                      <ReferenceArea y1={80} y2={100} fill="var(--green)" fillOpacity={0.06} />
+                      <ReferenceArea y1={40} y2={80} fill="var(--amber)" fillOpacity={0.05} />
+                      <ReferenceArea y1={0} y2={40} fill="var(--red)" fillOpacity={0.06} />
 
-                      <XAxis dataKey="name" stroke="#667796" tick={{ fill: "#667796", fontSize: 12, fontFamily: "JetBrains Mono" }} />
-                      <YAxis domain={[0, 100]} stroke="#667796" tick={{ fill: "#667796", fontSize: 12, fontFamily: "JetBrains Mono" }} />
+                      <XAxis dataKey="name" stroke="var(--text-muted)" tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "JetBrains Mono" }} />
+                      <YAxis domain={[0, 100]} stroke="var(--text-muted)" tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "JetBrains Mono" }} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#0F1C42",
-                          borderColor: "rgba(148,163,184,0.20)",
+                          backgroundColor: "var(--bg-elevated)",
+                          borderColor: "var(--border-strong)",
                           borderRadius: "8px",
                           fontFamily: "JetBrains Mono",
                           fontSize: "12px",

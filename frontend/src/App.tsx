@@ -32,6 +32,11 @@ const pageOrder: NavPage[] = ["overview", "clients", "defense", "attacks", "anal
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<NavPage>("overview");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    const savedTheme = localStorage.getItem("fedsanitize_theme");
+    if (savedTheme === "dark" || savedTheme === "light") return savedTheme;
+    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  });
   const [history, setHistory] = useState<RoundRecord[]>([]);
   const [clients, setClients] = useState<ClientSummary[]>([]);
   const [isRunning, setIsRunning] = useState<boolean>(false);
@@ -47,6 +52,12 @@ function AppContent() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [scrollTop, setScrollTop] = useState<number>(0);
   const [showOverdriveBanner, setShowOverdriveBanner] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    localStorage.setItem("fedsanitize_theme", theme);
+  }, [theme]);
 
   useKonamiCode(() => {
     setShowOverdriveBanner(true);
@@ -229,7 +240,7 @@ function AppContent() {
       />
 
       {/* Root Layout Wrapper — uses app-bg utility from index.css */}
-      <div className="app-bg h-screen w-full text-text-primary overflow-hidden font-sans selection:bg-primary selection:text-black relative">
+      <div className="app-bg h-dvh min-h-[100dvh] w-full text-text-primary overflow-hidden font-sans selection:bg-primary selection:text-black relative">
         {/* Soft Ambient Cursor Glow */}
         <CursorGlow />
 
@@ -279,12 +290,16 @@ function AppContent() {
               onLoadDemo={handleLoadDemo}
               authVersion={authVersion}
               onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
+              mobileMenuOpen={mobileMenuOpen}
+              theme={theme}
+              onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
             />
 
             {errorMsg && (
-              <div className="bg-accent-warning/10 border-b border-accent-warning/30 px-6 py-2 text-xs font-mono text-accent-warning flex items-center justify-between shrink-0">
-                <span>{errorMsg}</span>
-                <button onClick={refreshData} className="underline hover:text-white">
+              <div role="status" aria-live="polite" className="bg-accent-warning/10 border-b border-accent-warning/30 px-4 sm:px-6 py-2 text-xs font-mono text-accent-warning flex items-center justify-between gap-3 shrink-0">
+                <span className="hidden sm:block min-w-0 truncate" title={errorMsg}>{errorMsg}</span>
+                <span className="sm:hidden min-w-0 truncate" title={errorMsg}>API gateway unavailable</span>
+                <button onClick={refreshData} className="shrink-0 whitespace-nowrap underline hover:text-white">
                   Retry Connection
                 </button>
               </div>
@@ -294,7 +309,7 @@ function AppContent() {
             <main 
               ref={mainRef}
               onScroll={handleScroll}
-              className="flex-1 overflow-y-auto p-6 md:p-8 pb-16"
+              className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 xl:px-8 xl:py-8 pb-16"
             >
               <TransitionPanel activeIndex={activePageIndex}>
                 <Overview 
@@ -306,7 +321,7 @@ function AppContent() {
                   onNavigate={(p) => setCurrentPage(p as NavPage)}
                 />
                 <ClientProfiling clients={clients} latestRound={latestRound} />
-                <DefensePipeline latestRound={latestRound} isRunning={isRunning} />
+                <DefensePipeline latestRound={latestRound} isRunning={isRunning} scrollContainerRef={mainRef} />
                 <AttackPlayground clients={clients} onRefreshClients={refreshData} />
                 <Analytics history={history} latestRound={latestRound} />
                 <LiveAttackArena />
@@ -316,9 +331,10 @@ function AppContent() {
             </main>
 
             {/* Global Footer */}
-            <footer className="shrink-0 h-10 border-t border-[rgba(148,163,184,0.08)] px-7 flex items-center justify-between text-[11px] text-[#667796] bg-[#0A1330]/60">
-              <span>© 2026 FedSanitize — Multi-Layer Byzantine &amp; Backdoor Defense Framework</span>
-              <span>NeurIPS 2025 MARS Forensics</span>
+            <footer className="shrink-0 min-h-10 border-t border-[var(--border-subtle)] px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-3 text-[10px] sm:text-[11px] text-[var(--text-muted)] bg-[var(--footer-bg)]">
+              <span className="sm:hidden truncate">© 2026 FedSanitize</span>
+              <span className="hidden sm:inline truncate">© 2026 FedSanitize — Multi-Layer Byzantine &amp; Backdoor Defense Framework</span>
+              <span className="hidden md:inline shrink-0">NeurIPS 2025 MARS Forensics</span>
             </footer>
           </div>
         </div>

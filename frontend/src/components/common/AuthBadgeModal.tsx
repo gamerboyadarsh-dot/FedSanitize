@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   ShieldCheck, 
   Lock, 
@@ -110,7 +111,7 @@ export const AuthBadgeModal: React.FC<AuthBadgeModalProps> = ({ onAuthChange }) 
           setSuccessMsg(null);
           setIsOpen(true);
         }}
-        className={'h-9 px-3.5 rounded-lg border font-mono text-xs flex items-center gap-2 transition-colors duration-200 select-none shadow-sm ' + (
+        className={'h-9 px-3.5 max-[420px]:w-9 max-[420px]:px-0 max-[420px]:justify-center rounded-lg border font-mono text-xs flex items-center gap-2 transition-colors duration-200 select-none shadow-sm ' + (
           auth
             ? auth.role === 'admin'
               ? 'border-accent-safe/60 text-accent-safe bg-accent-safe/10 hover:bg-accent-safe/25 shadow-[0_0_12px_rgba(32,217,160,0.2)]'
@@ -118,27 +119,28 @@ export const AuthBadgeModal: React.FC<AuthBadgeModalProps> = ({ onAuthChange }) 
             : 'border-border text-text-secondary hover:text-text-primary hover:border-primary/40'
         )}
         title='Zero-Trust Authentication Gateway'
+        aria-label={auth ? `Authentication gateway: ${auth.role === 'admin' ? 'admin' : `client ${auth.clientId || 'edge'}`}` : 'Authentication gateway: guest'}
       >
         {auth ? (
           <>
             <span className='w-2 h-2 rounded-full bg-accent-safe shadow-[0_0_8px_#20D9A0]' />
             <ShieldCheck className='w-3.5 h-3.5' />
-            <span className='font-bold uppercase tracking-wider'>
+            <span className='font-bold uppercase tracking-wider max-md:hidden'>
               {auth.role === 'admin' ? 'ADMIN' : ('CLIENT: ' + (auth.clientId || 'EDGE'))}
             </span>
           </>
         ) : (
           <>
             <Lock className='w-3.5 h-3.5 text-accent-warning' />
-            <span className='font-medium'>AUTH: GUEST</span>
+            <span className='font-medium max-md:hidden'>AUTH: GUEST</span>
           </>
         )}
       </button>
 
-      {isOpen && (
-        <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md transition-all'>
+      {isOpen && createPortal(
+        <div className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-background/80 backdrop-blur-md transition-all'>
           {/* Static, solid modal container with NO hover translation jitter */}
-          <div className='bg-gradient-to-b from-[#0C1E3E] to-[#07152b] border border-primary/30 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_24px_rgba(56,251,219,0.15)] max-w-lg w-full p-6 relative flex flex-col gap-5 text-text-primary'>
+          <div className='ds-card-elevated border border-primary/30 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.24),0_0_24px_rgba(56,251,219,0.10)] max-w-lg w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain p-4 sm:p-6 relative flex flex-col gap-5 text-text-primary'>
             <div className='flex items-center justify-between border-b border-border/80 pb-4'>
               <div className='flex items-center gap-3'>
                 <div className='w-10 h-10 rounded-lg bg-surface-elevated border border-primary/30 flex items-center justify-center text-primary shadow-[0_0_12px_rgba(56,251,219,0.2)]'>
@@ -363,7 +365,8 @@ export const AuthBadgeModal: React.FC<AuthBadgeModalProps> = ({ onAuthChange }) 
               <span className='text-primary'>Expiry: 120m</span>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

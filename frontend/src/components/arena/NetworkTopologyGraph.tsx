@@ -115,11 +115,11 @@ export const NetworkTopologyGraph: React.FC<NetworkTopologyGraphProps> = ({
 
         {/* Central Server Core */}
         <circle cx={CX} cy={CY} r={32} fill="url(#serverCoreGlow)" />
-        <circle cx={CX} cy={CY} r={18} fill="#0F1C42" stroke="#22D3EE" strokeWidth="2" />
+        <circle cx={CX} cy={CY} r={18} fill="var(--bg-elevated)" stroke="var(--cyan)" strokeWidth="2" />
         <text 
           x={CX} y={CY + 4} 
           textAnchor="middle" 
-          fill="#22D3EE" 
+          fill="var(--cyan)"
           fontSize="10" 
           fontFamily="JetBrains Mono" 
           fontWeight="bold"
@@ -146,12 +146,12 @@ export const NetworkTopologyGraph: React.FC<NetworkTopologyGraphProps> = ({
             >
               {/* Selected highlight ring */}
               {isSelected && (
-                <circle cx={nx} cy={ny} r={22} fill="none" stroke="#22D3EE" strokeWidth="2" strokeDasharray="3 3" />
+                <circle cx={nx} cy={ny} r={22} fill="none" stroke="var(--cyan)" strokeWidth="2" strokeDasharray="3 3" />
               )}
 
               {/* Quarantined Shockwave Ring */}
               {isQuarantined && (
-                <circle cx={nx} cy={ny} r={20} fill="none" stroke="#FF4D6D" strokeWidth="1.5">
+                <circle cx={nx} cy={ny} r={20} fill="none" stroke="var(--red)" strokeWidth="1.5">
                   <animate attributeName="r" values="14;24;28" dur="1.8s" repeatCount="indefinite" />
                   <animate attributeName="opacity" values="0.8;0.3;0" dur="1.8s" repeatCount="indefinite" />
                 </circle>
@@ -186,7 +186,7 @@ export const NetworkTopologyGraph: React.FC<NetworkTopologyGraphProps> = ({
               {/* Severed Shield-X Badge for Quarantined Nodes */}
               {isQuarantined && (
                 <g transform={`translate(${nx + 8}, ${ny - 12})`}>
-                  <circle cx={0} cy={0} r={6} fill="#FF4D6D" />
+                  <circle cx={0} cy={0} r={6} fill="var(--red)" />
                   <line x1={-3} y1={-3} x2={3} y2={3} stroke="#FFFFFF" strokeWidth={1.5} />
                   <line x1={3} y1={-3} x2={-3} y2={3} stroke="#FFFFFF" strokeWidth={1.5} />
                 </g>

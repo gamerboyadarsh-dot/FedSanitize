@@ -43,20 +43,20 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center p-6 bg-[#050A18] text-[#E8EEF9] font-sans">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center p-6 bg-[var(--bg-base)] text-[var(--text-primary)] font-sans">
           <div className="aurora-mesh" aria-hidden="true" />
-          <div className="relative z-10 max-w-lg w-full p-8 rounded-2xl bg-[#0A1330]/90 border border-[rgba(255,77,109,0.35)] shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+          <div className="relative z-10 max-w-lg w-full p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--red-border)] shadow-[var(--shadow-elevated)] backdrop-blur-xl">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-[rgba(255,77,109,0.12)] border border-[rgba(255,77,109,0.3)]">
                 <ShieldAlert className="w-6 h-6 text-[#FF4D6D]" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-white">Console Runtime Alert</h2>
+              <h2 className="text-lg font-bold text-[var(--text-primary)]">Console Runtime Alert</h2>
                 <p className="text-xs text-[#9FB0CC]">An unexpected error occurred during execution</p>
               </div>
             </div>
 
-            <div className="p-3 mb-6 rounded-lg bg-[#050A18] border border-[rgba(148,163,184,0.15)] font-mono text-xs text-[#FF4D6D] max-h-40 overflow-y-auto break-all">
+            <div className="p-3 mb-6 rounded-lg bg-[var(--bg-base)] border border-[var(--border-subtle)] font-mono text-xs text-[var(--red)] max-h-40 overflow-y-auto break-all">
               {this.state.error?.message || "Unknown error encountered"}
             </div>
 
@@ -72,7 +72,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleClearAndReset}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold bg-[#0F1C42] border border-[rgba(148,163,184,0.2)] text-[#9FB0CC] hover:text-white hover:bg-white/5 active:scale-95 transition-all"
+                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:scale-95 transition-all"
               >
                 <RotateCcw className="w-4 h-4" />
                 Reset Cache

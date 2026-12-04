@@ -129,7 +129,7 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
   return (
     <div className="space-y-6 pb-8 page-enter">
       {/* Header Banner */}
-      <SpotlightCard className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+      <SpotlightCard className="p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--red-tint)] text-[var(--red)] border border-[var(--red-border)]">
@@ -145,8 +145,8 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
         </div>
 
         {/* Disambiguated Header Chip */}
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="ds-chip ds-chip-danger ds-chip-no-dot text-xs font-mono">
+        <div className="flex w-full xl:w-auto items-center gap-2">
+          <span className="attack-count-chip ds-chip ds-chip-danger ds-chip-no-dot text-xs font-mono">
             Active Threat Configurations: {activeThreatsCount} / {clients.length || 10} (configured fleet)
           </span>
         </div>
@@ -155,7 +155,7 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Threat Assignment Studio */}
         <SpotlightCard className="lg:col-span-2 p-6 space-y-6 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
             <div className="flex items-center gap-2">
               <Target className="w-4 h-4 text-[var(--cyan)]" />
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">

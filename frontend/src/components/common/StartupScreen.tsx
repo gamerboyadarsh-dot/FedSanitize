@@ -241,7 +241,7 @@ export const StartupScreen: React.FC<StartupScreenProps> = ({
         transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
       }}
       onClick={handleSkip}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden bg-[#050A18]"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden bg-[var(--bg-base)]"
     >
       {/* Aurora Ambient Background */}
       <div className="aurora-mesh" aria-hidden="true" />
@@ -307,7 +307,7 @@ export const StartupScreen: React.FC<StartupScreenProps> = ({
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-[#0C1E3E] to-[#07152b] border border-[var(--cyan-border)] flex items-center justify-center shadow-[0_0_35px_rgba(34,211,238,0.35)]"
+            className="relative w-20 h-20 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--cyan-border)] flex items-center justify-center shadow-[0_0_35px_var(--cyan-glow)]"
           >
             <img
               src="/logo.png"

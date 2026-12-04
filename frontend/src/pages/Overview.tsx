@@ -149,17 +149,19 @@ export const Overview: React.FC<OverviewProps> = ({
       {/* ============================================================
           HERO MOMENT: Defense Posture Strip
           ============================================================ */}
-      <SpotlightCard className="p-6 relative overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <SpotlightCard className="dashboard-hero-card p-5 sm:p-6 md:p-7 relative overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="dashboard-hero-aurora" aria-hidden="true" />
+        <div className="dashboard-hero-grid" aria-hidden="true" />
         {/* Ambient background glow ring */}
         <div 
           className="absolute -right-16 -top-16 w-64 h-64 rounded-full pointer-events-none opacity-20 blur-3xl"
           style={{ background: posture.color }}
         />
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div className="flex items-center gap-5">
+        <div className="dashboard-hero-content flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
             {/* Holographic 3D Defense Core (compact posture visual, 2D emblem fallback) */}
-            <div className="relative w-28 h-28 md:w-32 md:h-32 shrink-0 rounded-2xl overflow-hidden bg-[#050A18]/50 border border-[var(--border-subtle)] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+            <div className="dashboard-hero-core relative w-28 h-28 md:w-32 md:h-32 shrink-0 rounded-2xl overflow-hidden border border-[var(--border-subtle)] flex items-center justify-center">
               <React.Suspense fallback={fallback2DEmblem}>
                 <DefenseCore3D
                   compact
@@ -174,13 +176,13 @@ export const Overview: React.FC<OverviewProps> = ({
             </div>
 
             {/* Posture title & description */}
-            <div>
+            <div className="dashboard-hero-copy min-w-0">
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="eyebrow text-[10px] tracking-widest text-[var(--text-muted)]">
-                  DEFENSE POSTURE
+                <span className="dashboard-hero-kicker eyebrow text-[10px] tracking-widest text-[var(--text-muted)]">
+                  <Activity className="w-3 h-3" /> FEDERATED NETWORK
                 </span>
                 <span 
-                  className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wider"
+                  className="dashboard-status-badge px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold tracking-wider"
                   style={{ 
                     background: `${posture.color}18`, 
                     color: posture.color,
@@ -190,8 +192,8 @@ export const Overview: React.FC<OverviewProps> = ({
                   {posture.badge}
                 </span>
               </div>
-              <h1 className="text-xl lg:text-2xl font-bold text-[var(--text-primary)] mt-1 tracking-tight">
-                System Security Status:{" "}
+              <h1 className="dashboard-hero-title text-2xl sm:text-3xl xl:text-4xl font-bold text-[var(--text-primary)] mt-2 tracking-tight leading-[1.08]">
+                System security is{" "}
                 <GradientSheen>
                   <span style={{ color: posture.color }}>{posture.level}</span>
                 </GradientSheen>
@@ -232,12 +234,12 @@ export const Overview: React.FC<OverviewProps> = ({
           </div>
 
           {/* Right badge cluster */}
-          <div className="flex flex-wrap md:flex-col items-start md:items-end gap-2 shrink-0">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-mono">
+          <div className="dashboard-thresholds flex flex-wrap md:flex-col items-start md:items-end gap-2 shrink-0">
+            <div className="dashboard-threshold-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-mono">
               <span className="text-[var(--text-muted)]">Safe Gate:</span>
               <span className="text-[var(--green)] font-bold">&lt; 2.0% ASR</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-mono">
+            <div className="dashboard-threshold-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-mono">
               <span className="text-[var(--text-muted)]">Coordinate Trim:</span>
               <span className="text-[var(--cyan)] font-bold">β = 0.10</span>
             </div>
@@ -246,13 +248,13 @@ export const Overview: React.FC<OverviewProps> = ({
       </SpotlightCard>
 
       {/* Cyber Action Ribbon: Interactive Simulation Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-gradient-to-r from-[rgba(15,28,66,0.95)] via-[rgba(10,19,48,0.85)] to-[rgba(15,28,66,0.95)] border border-[rgba(34,211,238,0.3)] shadow-[0_4px_24px_rgba(0,0,0,0.45)] backdrop-blur-md relative overflow-hidden">
+      <div className="dashboard-action-ribbon flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-[var(--cyan-border)] shadow-[var(--shadow-card)] backdrop-blur-md relative overflow-hidden" style={{ background: "linear-gradient(110deg, var(--bg-elevated), var(--bg-surface) 58%, var(--bg-elevated))" }}>
         <div className="flex items-center gap-2.5 z-10">
           <div className="w-8 h-8 rounded-lg bg-[rgba(34,211,238,0.15)] border border-[rgba(34,211,238,0.35)] flex items-center justify-center text-[var(--cyan)] shadow-[0_0_12px_rgba(34,211,238,0.25)]">
             <Zap className="w-4 h-4 animate-pulse" />
           </div>
           <div>
-            <span className="text-xs font-bold text-white tracking-wide block font-sans">Command Simulation Arena</span>
+            <span className="text-xs font-bold text-[var(--text-primary)] tracking-wide block font-sans">Command Simulation Arena</span>
             <span className="text-[11px] font-mono text-[var(--text-muted)]">
               {history.length > 0 ? `${history.length} Secure Rounds Evaluated • Zero Byzantine Leakage` : 'Standby • Ready to simulate secure aggregation'}
             </span>
@@ -308,7 +310,7 @@ export const Overview: React.FC<OverviewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Card 1: Simulation Round (Circular Progress Ring) */}
         <RevealCard staggerIndex={0} className="h-full">
-          <SpotlightCard className="p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
+          <SpotlightCard className="dashboard-kpi-card p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="eyebrow text-[11px]">Simulation Round</span>
@@ -366,7 +368,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
         {/* Card 2: Clean Accuracy (Sparkline) */}
         <RevealCard staggerIndex={1} className="h-full">
-          <SpotlightCard className="p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
+          <SpotlightCard className="dashboard-kpi-card p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="eyebrow text-[11px]">Clean Accuracy</span>
@@ -397,7 +399,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
         {/* Card 3: Backdoor ASR (Thin Bar with 2% Threshold Marker) */}
         <RevealCard staggerIndex={2} className="h-full">
-          <SpotlightCard className="p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
+          <SpotlightCard className="dashboard-kpi-card p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="eyebrow text-[11px]">Backdoor ASR</span>
@@ -444,7 +446,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
         {/* Card 4: Threats Isolated (10-Dot Strip) */}
         <RevealCard staggerIndex={3} className="h-full">
-          <SpotlightCard className="p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
+          <SpotlightCard className="dashboard-kpi-card p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="eyebrow text-[11px]">Threats Isolated</span>
@@ -487,7 +489,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
         {/* Card 5: Defense F1 (Radial Gauge) */}
         <RevealCard staggerIndex={4} className="h-full">
-          <SpotlightCard className="p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
+          <SpotlightCard className="dashboard-kpi-card p-4 flex flex-col justify-between h-full bg-[var(--bg-surface)]">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="eyebrow text-[11px]">Defense F1-Score</span>
@@ -522,7 +524,7 @@ export const Overview: React.FC<OverviewProps> = ({
       {/* ============================================================
           NEW: DEFENSE FUNNEL CARD
           ============================================================ */}
-      <SpotlightCard className="p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+      <SpotlightCard className="dashboard-funnel-card p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[var(--border-subtle)] gap-2">
           <div>
             <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
@@ -650,41 +652,41 @@ export const Overview: React.FC<OverviewProps> = ({
                 <LineChart data={chartData} margin={{ top: 12, right: 20, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="cleanAccGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#20D9A0" stopOpacity={0.25} />
-                      <stop offset="100%" stopColor="#20D9A0" stopOpacity={0.0} />
+                <stop offset="0%" stopColor="var(--green)" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="var(--green)" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="asrGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#FF3B5C" stopOpacity={0.25} />
-                      <stop offset="100%" stopColor="#FF3B5C" stopOpacity={0.0} />
+                <stop offset="0%" stopColor="var(--red)" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="var(--red)" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.08)" />
                   <XAxis 
                     dataKey="round" 
-                    stroke="#667796" 
-                    tick={{ fill: "#667796", fontSize: 11, fontFamily: "JetBrains Mono" }} 
+                    stroke="var(--text-muted)"
+                    tick={{ fill: "var(--text-muted)", fontSize: 11, fontFamily: "JetBrains Mono" }}
                   />
                   <YAxis 
                     domain={[0, 100]} 
-                    stroke="#667796" 
-                    tick={{ fill: "#667796", fontSize: 11, fontFamily: "JetBrains Mono" }} 
+                    stroke="var(--text-muted)"
+                    tick={{ fill: "var(--text-muted)", fontSize: 11, fontFamily: "JetBrains Mono" }}
                   />
                   <Tooltip 
                     contentStyle={{ 
-                      backgroundColor: "#0F1C42", 
-                      border: "1px solid rgba(148,163,184,0.20)", 
+                      backgroundColor: "var(--bg-elevated)",
+                      border: "1px solid var(--border-strong)",
                       borderRadius: "8px", 
                       fontFamily: "JetBrains Mono", 
                       fontSize: "12px",
-                      boxShadow: "0 8px 24px rgba(0,0,0,0.45)"
+                      boxShadow: "var(--shadow-elevated)"
                     }}
                     cursor={{ stroke: "rgba(148, 163, 184, 0.25)", strokeWidth: 1, strokeDasharray: "4 4" }}
-                    labelStyle={{ color: "#E8EEF9", fontWeight: "bold" }}
+                    labelStyle={{ color: "var(--text-primary)", fontWeight: "bold" }}
                   />
                   <Legend wrapperStyle={{ fontFamily: "JetBrains Mono", fontSize: "11px", paddingTop: "10px" }} />
                   <ReferenceLine 
                     y={2.0} 
-                    stroke="#FF3B5C" 
+                    stroke="var(--red)"
                     strokeDasharray="4 4" 
                     strokeOpacity={0.7}
                   />
@@ -692,10 +694,10 @@ export const Overview: React.FC<OverviewProps> = ({
                     type="monotone" 
                     dataKey="clean_accuracy" 
                     name="Clean Accuracy (%)" 
-                    stroke="#20D9A0" 
+                    stroke="var(--green)"
                     strokeWidth={2.5} 
-                    dot={{ fill: "#20D9A0", r: 4 }} 
-                    activeDot={{ r: 6, stroke: "#20D9A0", strokeWidth: 2 }}
+                    dot={{ fill: "var(--green)", r: 4 }}
+                    activeDot={{ r: 6, stroke: "var(--green)", strokeWidth: 2 }}
                     style={{ filter: "drop-shadow(0 0 6px rgba(32, 217, 160, 0.4))" }}
                     isAnimationActive={true}
                   />
@@ -703,10 +705,10 @@ export const Overview: React.FC<OverviewProps> = ({
                     type="monotone" 
                     dataKey="backdoor_asr" 
                     name="Backdoor ASR (%)" 
-                    stroke="#FF3B5C" 
+                    stroke="var(--red)"
                     strokeWidth={2.5} 
-                    dot={{ fill: "#FF3B5C", r: 4 }}
-                    activeDot={{ r: 6, stroke: "#FF3B5C", strokeWidth: 2 }}
+                    dot={{ fill: "var(--red)", r: 4 }}
+                    activeDot={{ r: 6, stroke: "var(--red)", strokeWidth: 2 }}
                     style={{ filter: "drop-shadow(0 0 6px rgba(255, 59, 92, 0.4))" }}
                     isAnimationActive={true}
                   />

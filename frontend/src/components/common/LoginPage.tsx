@@ -259,7 +259,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[var(--bg-base)] text-[var(--text-primary)] font-sans"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[var(--bg-base)] text-[var(--text-primary)] font-sans"
     >
       {/* Aurora Ambient Drift Layer */}
       <div className="aurora-mesh" aria-hidden="true" />
@@ -321,7 +321,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
               </div>
             </div>
             <div>
-              <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-1 font-sans">
+              <h1 className="text-3xl font-black tracking-tight text-[var(--text-primary)] flex items-center gap-1 font-sans">
                 <span className="text-[var(--cyan)]">FED</span>
                 <span className="text-[var(--purple)]">SANITIZE</span>
               </h1>
@@ -431,7 +431,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--cyan)] opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--cyan)]" />
                   </span>
-                  <span className="text-xs font-bold text-white tracking-wide">Live Demo Ready</span>
+                  <span className="text-xs font-bold text-[var(--text-primary)] tracking-wide">Live Demo Ready</span>
                 </div>
                 <button
                   type="button"
@@ -463,7 +463,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
                     aria-selected={isActive}
                     onClick={() => { setMode(m); setError(null); }}
                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold relative z-10 transition-colors select-none ${
-                      isActive ? "text-[var(--cyan)]" : "text-[var(--text-muted)] hover:text-white"
+                      isActive ? "text-[var(--cyan)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {isActive && (
@@ -532,7 +532,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
                       <button
                         type="button"
                         onClick={() => setShowAdminPass((v) => !v)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-white transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
                         aria-label={showAdminPass ? "Hide password" : "Show password"}
                       >
                         {showAdminPass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -588,7 +588,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
                       <button
                         type="button"
                         onClick={() => setShowClientSecret((v) => !v)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-white transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
                         aria-label={showClientSecret ? "Hide secret" : "Show secret"}
                       >
                         {showClientSecret ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -649,7 +649,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onAuthenticated, onGuest }
             <button
               type="button"
               onClick={onGuest}
-              className="ds-btn ds-btn-secondary w-full h-9 text-xs text-[var(--text-secondary)] hover:text-white"
+              className="ds-btn ds-btn-secondary w-full h-9 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               <Lock className="w-3.5 h-3.5 text-[var(--amber)]" />
               Continue as Guest (Read-Only)

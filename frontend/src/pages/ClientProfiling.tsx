@@ -111,7 +111,7 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
     <div className="space-y-6 pb-8 page-enter">
       {/* Header Info with Polished Summary Chips & View Switcher */}
       <SpotlightCard className="p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div>
             <h1 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
               <Users className="w-4 h-4 text-[var(--cyan)]" />
@@ -152,7 +152,7 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
             </div>
 
             {/* Summary Chips with AnimatedNumber */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="ds-chip ds-chip-trusted text-xs px-3 py-1 font-mono">
                 Trusted: <AnimatedNumber value={trustedCount} /> / {clients.length}
               </span>
@@ -179,6 +179,12 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
                 </span>
               </div>
 
+              {clients.length === 0 ? (
+                <div className="px-5 py-12 text-center">
+                  <div className="text-sm font-semibold text-[var(--text-primary)]">No client telemetry yet</div>
+                  <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-[var(--text-secondary)]">Connect the API gateway to load the edge node roster.</p>
+                </div>
+              ) : (
               <div className="overflow-x-auto custom-scrollbar" data-lenis-prevent>
                 <table className="w-full min-w-[620px] text-left text-xs">
                   {/* Sticky Table Header */}
@@ -319,6 +325,7 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
                   </tbody>
                 </table>
               </div>
+              )}
             </SpotlightCard>
           ) : (
             /* Constellation View: 10 Radial Edge Nodes around Central Server */
@@ -326,10 +333,17 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
               <div className="text-center mb-4">
                 <span className="eyebrow text-[10px]">Cohort Constellation</span>
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Click any node to select and inspect its telemetry
+                  {clients.length > 0 ? "Click any node to select and inspect its telemetry" : "Connect the API gateway to load edge nodes."}
                 </p>
               </div>
 
+              {clients.length === 0 ? (
+                <div className="w-full max-w-sm rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-12 text-center">
+                  <Network className="mx-auto h-5 w-5 text-[var(--text-muted)]" />
+                  <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">No edge nodes available</p>
+                  <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[var(--text-secondary)]">The constellation will appear when client telemetry is available.</p>
+                </div>
+              ) : (
               <div className="relative w-80 h-80 flex items-center justify-center">
                 {/* SVG Radial Connector Lines */}
                 <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 320 320">
@@ -399,6 +413,7 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
                   );
                 })}
               </div>
+              )}
             </SpotlightCard>
           )}
         </div>
@@ -409,15 +424,17 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
             <div className="flex items-center gap-2">
               <Crosshair className="w-4 h-4 text-[var(--cyan)]" />
               <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                Node Inspector: {selectedClientId}
+                Node Inspector{selectedClient ? `: ${selectedClientId}` : ""}
               </h3>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-              {selectedClient?.sample_count ?? 6000} samples
-            </span>
+            {selectedClient && (
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                {selectedClient.sample_count ?? 6000} samples
+              </span>
+            )}
           </div>
 
-          <AnimatePresence mode="wait">
+          {selectedClient ? <AnimatePresence mode="wait">
             <motion.div
               key={selectedClientId}
               initial={{ opacity: 0, y: 8 }}
@@ -466,18 +483,18 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
                       <PolarGrid stroke="rgba(148, 163, 184, 0.15)" />
                       <PolarAngleAxis 
                         dataKey="metric" 
-                        tick={{ fill: "#9FB0CC", fontSize: 10, fontFamily: "Inter" }} 
+                        tick={{ fill: "var(--text-secondary)", fontSize: 10, fontFamily: "Inter" }}
                       />
                       <PolarRadiusAxis 
                         angle={30} 
                         domain={[0, 100]} 
-                        tick={{ fill: "#667796", fontSize: 9 }} 
+                        tick={{ fill: "var(--text-muted)", fontSize: 9 }}
                       />
                       <Radar
                         name="Cohort Median"
                         dataKey="Median"
-                        stroke="#8B5CF6"
-                        fill="#8B5CF6"
+                        stroke="var(--purple)"
+                        fill="var(--purple)"
                         fillOpacity={0.2}
                       />
                       <Radar
@@ -489,8 +506,8 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
                       />
                       <Tooltip 
                         contentStyle={{ 
-                          backgroundColor: "#0F1C42", 
-                          borderColor: "rgba(148,163,184,0.20)", 
+                          backgroundColor: "var(--bg-elevated)",
+                          borderColor: "var(--border-strong)",
                           borderRadius: "8px", 
                           fontFamily: "JetBrains Mono", 
                           fontSize: "11px" 
@@ -571,7 +588,13 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
                 </div>
               </div>
             </motion.div>
-          </AnimatePresence>
+          </AnimatePresence> : (
+            <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-10 text-center">
+              <Activity className="mx-auto h-5 w-5 text-[var(--text-muted)]" />
+              <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">Waiting for client telemetry</p>
+              <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[var(--text-secondary)]">The node inspector will populate when the API gateway returns its client roster.</p>
+            </div>
+          )}
         </SpotlightCard>
       </div>
     </div>
