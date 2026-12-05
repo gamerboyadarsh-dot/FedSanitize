@@ -250,11 +250,12 @@ def get_config():
     agg = cfg_dict.get("aggregation", {})
 
     cfg_dict["defense"] = {
+        "defense_mode": cfg_dict.get("defense_mode", "hybrid"),
         "layer1_mad_multiplier": l1.get("mad_threshold_multiplier", 3.5),
-        "layer1_norm_threshold": 0.6,
+        "layer1_norm_threshold": 0.85,
         "layer1_min_cosine": l1.get("cosine_similarity_threshold", 0.0),
-        "mars_cbe_top_p": mars.get("top_k_percent", 0.10),
-        "mars_malignity_threshold": 0.015,
+        "mars_cbe_top_p": mars.get("top_k_percent", 0.05),
+        "mars_malignity_threshold": mars.get("inter_cluster_threshold", 0.03),
         "trimmed_mean_beta": agg.get("trim_ratio", 0.10),
         **l1,
         **mars,
@@ -278,12 +279,25 @@ def update_config(update_req: ConfigUpdateRequest):
         fed_updates = {k: v for k, v in update_req.federated.model_dump().items() if v is not None}
         new_fed = replace(new_fed, **fed_updates)
 
+    new_defense_mode = state.config.defense_mode
     if update_req.defense:
         def_dict = {k: v for k, v in update_req.defense.model_dump().items() if v is not None}
+        if "defense_mode" in def_dict:
+            mode_val = str(def_dict["defense_mode"]).lower()
+            if mode_val not in {"hybrid", "mars", "deepsight", "fltrust", "flame"}:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Invalid defense_mode '{mode_val}'. Must be one of: hybrid, mars, deepsight, fltrust, flame.",
+                )
+            new_defense_mode = mode_val
         if "layer1_mad_multiplier" in def_dict:
             new_l1 = replace(new_l1, mad_threshold_multiplier=def_dict["layer1_mad_multiplier"])
+        if "layer1_min_cosine" in def_dict:
+            new_l1 = replace(new_l1, cosine_similarity_threshold=def_dict["layer1_min_cosine"])
         if "mars_cbe_top_p" in def_dict:
             new_mars = replace(new_mars, top_k_percent=def_dict["mars_cbe_top_p"])
+        if "mars_malignity_threshold" in def_dict:
+            new_mars = replace(new_mars, inter_cluster_threshold=def_dict["mars_malignity_threshold"])
         if "trimmed_mean_beta" in def_dict:
             new_agg = replace(new_agg, trim_ratio=def_dict["trimmed_mean_beta"])
 
@@ -293,6 +307,7 @@ def update_config(update_req: ConfigUpdateRequest):
 
     state.config = replace(
         state.config,
+        defense_mode=new_defense_mode,
         federated=new_fed,
         layer1=new_l1,
         mars=new_mars,

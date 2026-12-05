@@ -214,11 +214,18 @@ class SimulationService:
                 else:
                     client_updates.append(raw_update)
 
-        # 2. Sequential Security Pipeline (Layer 1 -> MARS -> Trimmed Mean)
+        # 2. Sequential Security Pipeline (or selected defense mode)
+        root_ds = self.pipeline.root_dataset
+        if root_ds is None and getattr(self.config, "defense_mode", "hybrid").lower() == "fltrust":
+            from torch.utils.data import Subset
+            root_size = min(self.config.fltrust.root_dataset_size, len(clean_test_dataset))
+            root_ds = Subset(clean_test_dataset, list(range(root_size)))
+
         pipeline_result = self.pipeline.process_round(
             global_state_dict=global_state,
             client_updates=client_updates,
             round_number=r_num,
+            root_dataset=root_ds,
         )
 
         # 3. Update Server Global Model
@@ -237,12 +244,6 @@ class SimulationService:
             cid: ("PASS" if res.status == "PASS" else "FLAGGED")
             for cid, res in pipeline_result.layer1_results.items()
         }
-        mars_clusters_dict = None
-        if "cluster_stats" in pipeline_result.security_summary:
-            mars_clusters_dict = {
-                k: v["members"]
-                for k, v in pipeline_result.mars_results.items()
-            }
 
         attack_label = ", ".join(attack_types_present) if attack_types_present else "NONE"
         round_log = round_logger.format_round_log(

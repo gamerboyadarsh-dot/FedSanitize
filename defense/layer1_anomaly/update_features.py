@@ -61,6 +61,22 @@ def extract_client_features(
     ref_flat = flatten_state_dict(ref_delta).float()
     ref_norm = torch.norm(ref_flat).item()
 
+    # Identify output layer weight/bias keys for targeted label-flipping detection
+    weight_2d_keys = [k for k, v in ref_delta.items() if "weight" in k.lower() and v.ndim == 2]
+    out_keys: List[str] = []
+    if weight_2d_keys:
+        out_w = weight_2d_keys[-1]
+        out_keys.append(out_w)
+        out_b = out_w[:-len("weight")] + "bias"
+        if out_b in ref_delta:
+            out_keys.append(out_b)
+    if out_keys:
+        ref_out_flat = torch.cat([ref_delta[k].float().flatten() for k in out_keys])
+        ref_out_norm = torch.norm(ref_out_flat).item()
+    else:
+        ref_out_flat = ref_flat
+        ref_out_norm = ref_norm
+
     # 3. Compute per-client cosine similarity and bounded norm score
     features: Dict[str, Dict[str, float]] = {}
 
@@ -79,11 +95,28 @@ def extract_client_features(
         else:
             cos_sim = 0.0
 
+        if out_keys:
+            client_out_flat = torch.cat([update.delta[k].float().flatten() for k in out_keys if k in update.delta])
+            client_out_norm = torch.norm(client_out_flat).item()
+            if client_out_norm > epsilon and ref_out_norm > epsilon and len(client_out_flat) == len(ref_out_flat):
+                out_cos_sim = float(
+                    F.cosine_similarity(
+                        client_out_flat.unsqueeze(0),
+                        ref_out_flat.unsqueeze(0),
+                        eps=epsilon,
+                    ).item()
+                )
+            else:
+                out_cos_sim = cos_sim
+        else:
+            out_cos_sim = cos_sim
+
         norm_score = compute_normalized_norm_score(norm, median_norm, epsilon=epsilon)
 
         features[update.client_id] = {
             "update_norm": float(norm),
             "cosine_similarity": float(cos_sim),
+            "output_cosine_similarity": float(out_cos_sim),
             "norm_score": float(norm_score),
             "median_norm": float(median_norm),
             "mad": float(mad),

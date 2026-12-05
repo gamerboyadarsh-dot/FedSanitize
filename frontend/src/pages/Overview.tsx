@@ -128,18 +128,18 @@ export const Overview: React.FC<OverviewProps> = ({
   const cleanAccSeries = history.length > 1 ? history.map((r) => r.clean_accuracy) : [cleanAcc || 98.2, cleanAcc || 98.4];
 
   const fallback2DEmblem = (
-    <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+    <div className="relative w-full h-full flex items-center justify-center">
       <motion.div 
-        className="absolute inset-0 rounded-2xl border-2"
+        className="absolute w-20 h-20 rounded-2xl border-2"
         style={{ borderColor: posture.color, boxShadow: `0 0 24px ${posture.glowColor}` }}
         animate={{ scale: [1, 1.04, 1], opacity: [0.8, 1, 0.8] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
       />
       <div 
-        className="w-12 h-12 rounded-xl flex items-center justify-center"
+        className="w-14 h-14 rounded-xl flex items-center justify-center"
         style={{ background: `${posture.color}20` }}
       >
-        <PostureIcon className="w-6 h-6" style={{ color: posture.color }} />
+        <PostureIcon className="w-7 h-7" style={{ color: posture.color }} />
       </div>
     </div>
   );

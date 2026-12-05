@@ -66,6 +66,7 @@ export interface FederatedConfig {
 }
 
 export interface DefenseConfig {
+  defense_mode?: "hybrid" | "mars" | "deepsight" | "fltrust" | "flame";
   layer1_norm_threshold: number;
   layer1_mad_multiplier: number;
   layer1_min_cosine: number;

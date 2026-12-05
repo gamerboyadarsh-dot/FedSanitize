@@ -104,6 +104,8 @@ class Layer1Config:
     mad_threshold_multiplier: float = 3.5
     # Cosine similarity threshold below which update is suspicious
     cosine_similarity_threshold: float = 0.0
+    # Output-layer cosine similarity threshold (catches targeted label flipping)
+    output_cosine_similarity_threshold: float = 0.25
     # Minimum clients that must survive Layer 1 (before fallback)
     min_surviving_clients: int = 2
     # If True, use robust (coordinate-wise median) reference for cosine sim
@@ -130,10 +132,13 @@ class MARSConfig:
     paper_arxiv: str = "arXiv:2509.20383"
     reference_repo: str = "https://github.com/yunming181920/MARS"
     enabled: bool = True
-    top_k_percent: float = 0.10         # κ — fraction of high-energy neurons/filters forming CBE
-    selected_layers: Optional[List[str]] = None   # None -> auto-select convolutional / representation layers
+    top_k_percent: float = 0.05         # κ — fraction of high-energy neurons/filters forming CBE (MARS default 5%)
+    selected_layers: Optional[List[str]] = None   # None -> auto-select all conv + bn layers
+    include_fc: bool = False
+    inter_cluster_threshold: float = 0.03  # ε — MARS Alg. 1 inter-cluster Wasserstein threshold
+    selection_mode: str = "smaller_norm"   # "smaller_norm" (MARS) | "majority" (MARS*)
     num_clusters: int = 2               # expected: benign cluster + suspicious cluster
-    clustering_method: str = "agglomerative"   # agglomerative clustering on distance matrix
+    clustering_method: str = "k_wmeans"
     min_clients_for_mars: int = 3       # fallback: preserve clients if fewer survive L1
     distance_metric: str = "wasserstein"
 
@@ -178,6 +183,32 @@ class UIConfig:
 # ---------------------------------------------------------------------------
 # Composite config (single import point)
 # ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class DeepSightConfigData:
+    tau: float = 1.0 / 3.0
+    ddif_samples: int = 512
+    ddif_seeds: Tuple[int, int, int] = (42, 43, 44)
+    threshold_factor: float = 0.01
+    enable_clipping: bool = True
+
+
+@dataclass(frozen=True)
+class FLTrustConfigData:
+    root_dataset_size: int = 100
+    root_epochs: int = 5
+    root_batch_size: int = 32
+    root_lr: float = 0.02
+    quarantine_zero_trust: bool = True
+
+
+@dataclass(frozen=True)
+class FLAMEConfigData:
+    noise_lambda: Optional[float] = 0.001
+    dp_epsilon: float = 3705.0
+    dp_delta: float = 1e-5
+    enable_noising: bool = True
+
+
 @dataclass
 class FedSanitizeConfig:
     system: SystemConfig = field(default_factory=SystemConfig)
@@ -187,6 +218,10 @@ class FedSanitizeConfig:
     layer1: Layer1Config = field(default_factory=Layer1Config)
     mars: MARSConfig = field(default_factory=MARSConfig)
     aggregation: AggregationConfig = field(default_factory=AggregationConfig)
+    deepsight: DeepSightConfigData = field(default_factory=DeepSightConfigData)
+    fltrust: FLTrustConfigData = field(default_factory=FLTrustConfigData)
+    flame: FLAMEConfigData = field(default_factory=FLAMEConfigData)
+    defense_mode: str = "hybrid"  # "hybrid" | "mars" | "deepsight" | "fltrust" | "flame"
     evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
     ui: UIConfig = field(default_factory=UIConfig)
 

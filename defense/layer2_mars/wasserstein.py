@@ -1,12 +1,10 @@
 """
 FedSanitize — MARS Step 4: Pairwise Wasserstein Distance Matrix
 ==============================================================
-Computes pairwise Earth Mover's (Wasserstein-1) distances between the
-Concentrated Backdoor Energy distributions of all surviving clients.
+Computes pairwise 1D Wasserstein-1 (Earth Mover's) distances between the
+Concentrated Backdoor Energy (CBE) vectors of all clients.
 
-Reference: Wan et al., NeurIPS 2025 (arXiv:2509.20383)
-Uses scipy.stats.wasserstein_distance to measure geometric distribution divergence
-augmented with CBE energy concentration disparity.
+Reference: Wan et al., NeurIPS 2025 (arXiv:2509.20383), Eq. 5.
 """
 
 from __future__ import annotations
@@ -18,20 +16,20 @@ from scipy.stats import wasserstein_distance
 def compute_pairwise_wasserstein_matrix(
     cbe_distributions: List[np.ndarray],
     cbe_concentration_ratios: Optional[List[float]] = None,
-    ratio_weight: float = 1.0,
+    ratio_weight: float = 0.0,
 ) -> np.ndarray:
     """
-    Constructs a symmetric N x N pairwise distance matrix where:
-    D[i, j] = W_1(CBE_i, CBE_j) + ratio_weight * |ratio_i - ratio_j|
+    Constructs a symmetric N x N pairwise Wasserstein-1 distance matrix:
+      D[i, j] = W_1(CBE_i, CBE_j) + ratio_weight * |ratio_i - ratio_j|
 
     Parameters
     ----------
     cbe_distributions : List[np.ndarray]
-        List of 1D normalized CBE distributions, one per client.
+        List of 1D CBE vectors, one per client.
     cbe_concentration_ratios : Optional[List[float]]
-        Optional concentration ratios (top-k energy / total energy).
+        Optional concentration ratios (default ratio_weight=0.0 per MARS Eq. 5).
     ratio_weight : float
-        Scaling weight for concentration ratio differences (default: 1.0).
+        Optional weight for concentration ratio difference.
 
     Returns
     -------
@@ -46,7 +44,7 @@ def compute_pairwise_wasserstein_matrix(
             u = cbe_distributions[i]
             v = cbe_distributions[j]
             dist = float(wasserstein_distance(u, v))
-            if cbe_concentration_ratios is not None:
+            if cbe_concentration_ratios is not None and ratio_weight > 0.0:
                 dist += ratio_weight * abs(cbe_concentration_ratios[i] - cbe_concentration_ratios[j])
             dist_matrix[i, j] = dist
             dist_matrix[j, i] = dist

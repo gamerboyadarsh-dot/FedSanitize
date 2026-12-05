@@ -310,6 +310,31 @@ export const Configuration: React.FC = () => {
             </div>
 
             <div className="space-y-5 pt-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[var(--text-primary)] block">
+                  Active Defense Algorithm
+                </label>
+                <p className="text-[11px] text-[var(--text-muted)] leading-tight">
+                  Switch between the 3-Layer Hybrid Firewall and individual research paper defenses
+                </p>
+                <select
+                  aria-label="Active Defense Algorithm"
+                  value={config.defense?.defense_mode ?? "hybrid"}
+                  onChange={(e) =>
+                    handleUpdate((c) => ({
+                      ...c,
+                      defense: { ...c.defense, defense_mode: e.target.value as any },
+                    }))
+                  }
+                  className="w-full mt-1 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--purple)]"
+                >
+                  <option value="hybrid">Hybrid 3-Layer (L1 + MARS + Trimmed Mean)</option>
+                  <option value="mars">MARS (NeurIPS 2025 — Spectral BE + K-WMeans)</option>
+                  <option value="deepsight">DeepSight (NDSS 2022 — NEUPs + DDifs + HDBSCAN)</option>
+                  <option value="fltrust">FLTrust (NDSS 2021 — Root Dataset Bootstrapping)</option>
+                  <option value="flame">FLAME (USENIX 2022 — HDBSCAN + Clipping + DP Noise)</option>
+                </select>
+              </div>
               <SliderField
                 label="Layer 1 MAD Multiplier"
                 helper="Higher value = more tolerant L2 update norm threshold"

@@ -20,6 +20,7 @@ class FederatedConfigUpdate(BaseModel):
 
 
 class DefenseConfigUpdate(BaseModel):
+    defense_mode: Optional[str] = None  # "hybrid" | "mars" | "deepsight" | "fltrust" | "flame"
     layer1_norm_threshold: Optional[float] = None
     layer1_mad_multiplier: Optional[float] = None
     layer1_min_cosine: Optional[float] = None

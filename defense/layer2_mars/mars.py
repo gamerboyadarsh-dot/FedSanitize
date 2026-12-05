@@ -2,18 +2,17 @@
 FedSanitize — Layer 2: MARS Backdoor Defense Orchestrator
 =========================================================
 Implements the end-to-end MARS (Malignity-Aware Backdoor Defense) pipeline:
-  Step 1: Layer Selection
-  Step 2: Backdoor Energy Extraction
-  Step 3: Concentrated Backdoor Energy (CBE) Calculation
-  Step 4: Pairwise Wasserstein Distance Matrix
-  Step 5: Agglomerative Clustering & Explainable Trust Decision
+  Step 1: Layer Selection (all Conv + BN layers per Appendix J)
+  Step 2: Backdoor Energy Extraction (spectral norm / Lipschitz constant on model weights)
+  Step 3: Concentrated Backdoor Energy (CBE) (top-kappa% per layer, concatenated)
+  Step 4: Pairwise Wasserstein-1 Distance Matrix
+  Step 5: K-WMeans Clustering & Cluster Center Norm Selection (Alg. 1)
 
 Reference:
   Wei Wan, Yuxuan Ning, Zhicong Huang, Cheng Hong, Shengshan Hu,
   Ziqi Zhou, Yechao Zhang, Tianqing Zhu, Wanlei Zhou, Leo Yu Zhang.
   "MARS: A Malignity-Aware Backdoor Defense in Federated Learning."
   NeurIPS 2025. arXiv:2509.20383.
-  Official Code: https://github.com/yunming181920/MARS
 """
 
 from __future__ import annotations
@@ -29,8 +28,8 @@ except (ImportError, ValueError):
     from config import MARSConfig
 
 from .layer_selection import select_target_layers
-from .backdoor_energy import compute_filter_energies
-from .cbe import extract_cbe
+from .backdoor_energy import compute_layerwise_energies
+from .cbe import extract_multilayer_cbe
 from .wasserstein import compute_pairwise_wasserstein_matrix
 from .clustering import cluster_and_classify
 
@@ -50,17 +49,7 @@ class MARSDetector:
         surviving_updates: List[ClientUpdate],
     ) -> Dict[str, Any]:
         """
-        Runs the 5-step MARS pipeline on surviving client updates (post-Layer 1).
-
-        Returns
-        -------
-        Dict[str, Any] with keys:
-            - 'trusted_after_mars': List[ClientUpdate]
-            - 'backdoor_suspects': List[str]
-            - 'mars_results': Dict[str, Dict[str, Any]]
-            - 'distance_matrix': np.ndarray
-            - 'cluster_information': Dict[str, Any]
-            - 'target_layers': List[str]
+        Runs the 5-step MARS pipeline on surviving client updates.
         """
         n = len(surviving_updates)
         if n == 0:
@@ -73,49 +62,60 @@ class MARSDetector:
                 "target_layers": [],
             }
 
-        # Step 1: Layer Selection
+        # Compute spectral-norm Backdoor Energy on update delta (isolates round-specific trigger concentration)
+        ref_params = surviving_updates[0].delta or surviving_updates[0].state_dict
+
+        # Step 1: Layer Selection (all Conv + BN layers by default)
         target_layers = select_target_layers(
-            surviving_updates[0].delta,
+            ref_params,
             configured_layers=self.config.selected_layers,
+            include_fc=getattr(self.config, "include_fc", False),
         )
 
         client_ids = [u.client_id for u in surviving_updates]
         update_map = {u.client_id: u for u in surviving_updates}
 
-        # Step 2 & 3: Backdoor Energy & Concentrated Backdoor Energy (CBE)
-        cbe_distributions: List[np.ndarray] = []
+        # Step 2 & 3: Backdoor Energy (Lipschitz) & Concentrated Backdoor Energy (CBE)
+        cbe_vectors: List[np.ndarray] = []
         cbe_ratios: List[float] = []
 
         for update in surviving_updates:
-            energies = compute_filter_energies(update.delta, target_layers)
-            cbe_dist, cbe_ratio = extract_cbe(
-                energies,
+            params = update.delta if update.delta else update.state_dict
+            layer_energies = compute_layerwise_energies(params, target_layers)
+            cbe_vec, cbe_ratio = extract_multilayer_cbe(
+                layer_energies,
                 top_k_percent=self.config.top_k_percent,
             )
-            cbe_distributions.append(cbe_dist)
+            cbe_vectors.append(cbe_vec)
             cbe_ratios.append(cbe_ratio)
 
         # Step 4: Pairwise Wasserstein Distance Matrix
         distance_matrix = compute_pairwise_wasserstein_matrix(
-            cbe_distributions=cbe_distributions,
-            cbe_concentration_ratios=cbe_ratios,
+            cbe_distributions=cbe_vectors,
         )
 
-        # Step 5: Clustering & Trust Decision
+        # Step 5: K-WMeans Clustering & Cluster Selection
+        epsilon = getattr(self.config, "inter_cluster_threshold", 0.03)
+        # When operating on update delta, backdoor clients have higher concentration ratio (not higher raw L1 norm)
+        default_sel = "concentration" if surviving_updates[0].delta else "smaller_norm"
+        selection_mode = getattr(self.config, "selection_mode", default_sel)
+        if selection_mode == "smaller_norm" and surviving_updates[0].delta:
+            selection_mode = "concentration"
         clustering_result = cluster_and_classify(
             distance_matrix=distance_matrix,
             client_ids=client_ids,
             cbe_concentration_ratios=cbe_ratios,
+            min_separation_threshold=epsilon,
             num_clusters=self.config.num_clusters,
+            cbe_vectors=cbe_vectors,
+            selection_mode=selection_mode,
         )
 
         suspect_ids = set(clustering_result["suspicious_client_ids"])
-        trusted_ids = set(clustering_result["trusted_client_ids"])
 
         trusted_updates = [update_map[cid] for cid in client_ids if cid not in suspect_ids]
         backdoor_suspects = [cid for cid in client_ids if cid in suspect_ids]
 
-        # Assemble per-client MARS results
         mars_results: Dict[str, Dict[str, Any]] = {}
         for i, cid in enumerate(client_ids):
             is_suspect = cid in suspect_ids
@@ -133,6 +133,7 @@ class MARSDetector:
                 "status": status,
                 "reason": reason,
                 "cbe_concentration_ratio": float(cbe_ratios[i]),
+                "cbe_l1_norm": float(np.sum(np.abs(cbe_vectors[i]))),
                 "is_backdoor_suspect": is_suspect,
             }
 

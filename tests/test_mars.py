@@ -66,14 +66,14 @@ def _create_mock_update(
 
 
 def test_layer_selection():
-    """Verify layer selector finds deepest convolutional layer."""
+    """Verify layer selector finds all convolutional representation layers (MARS App. J)."""
     dummy_delta = {
         "conv1.weight": torch.zeros(32, 1, 3, 3),
         "conv2.weight": torch.zeros(64, 32, 3, 3),
         "fc1.weight": torch.zeros(128, 3136),
     }
     selected = select_target_layers(dummy_delta)
-    assert selected == ["conv2.weight"], f"Expected ['conv2.weight'], got {selected}"
+    assert selected == ["conv1.weight", "conv2.weight"], f"Expected ['conv1.weight', 'conv2.weight'], got {selected}"
 
 
 def test_cbe_extraction():

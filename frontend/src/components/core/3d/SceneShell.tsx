@@ -140,7 +140,7 @@ export const SceneShell: React.FC<SceneShellProps> = ({
   // Render the lightweight 2D fallback immediately without mounting WebGL.
   if (tier === "low" || !isWebGLAvailable) {
     return (
-      <div className={`relative ${className}`} style={style}>
+      <div className={`relative flex items-center justify-center ${className}`} style={style}>
         {defaultFallback}
       </div>
     );

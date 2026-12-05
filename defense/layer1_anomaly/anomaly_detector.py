@@ -83,18 +83,21 @@ class Layer1AnomalyDetector:
             update_norm = feat["update_norm"]
             norm_score = feat["norm_score"]
             cos_sim = feat["cosine_similarity"]
+            out_cos_sim = feat.get("output_cosine_similarity", cos_sim)
             median_norm = feat["median_norm"]
             mad = feat["mad"]
 
             # MAD and relative norm threshold check
-            # Coarse anomaly filter: flags genuine extreme model poisoning (e.g. 5x-10x+ norms, Byzantine noise)
-            # while passing stealthy backdoor updates (~1.5x-2x norm) to Layer 2 MARS.
             effective_mad = max(mad, 0.50 * median_norm, 1e-4)
             mad_deviation = abs(update_norm - median_norm) / effective_mad
-            is_norm_outlier = (mad_deviation > self.config.mad_threshold_multiplier) or (norm_score >= 0.6)
+            is_norm_outlier = (mad_deviation > self.config.mad_threshold_multiplier) or (norm_score >= 0.85)
 
-            # Directional alignment check (sign flipping / Byzantine)
-            is_directional_outlier = cos_sim < self.config.cosine_similarity_threshold
+            # Directional alignment check (global sign flipping + output-layer label flipping)
+            out_cos_thresh = getattr(self.config, "output_cosine_similarity_threshold", 0.25)
+            is_directional_outlier = (
+                (cos_sim < self.config.cosine_similarity_threshold)
+                or (out_cos_sim < out_cos_thresh and len(client_updates) >= 3)
+            )
 
             reasons: List[str] = []
             if is_norm_outlier:
@@ -126,6 +129,7 @@ class Layer1AnomalyDetector:
                     "mad_deviation": float(mad_deviation),
                     "median_norm": float(median_norm),
                     "mad": float(mad),
+                    "output_cosine_similarity": float(out_cos_sim),
                     "specific_reasons": reasons,
                 },
             )
