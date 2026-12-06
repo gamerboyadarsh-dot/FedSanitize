@@ -42,7 +42,7 @@ export const HeaderMetrics: React.FC<Props> = ({ summary }) => {
         {/* Attack Vector */}
         <div className="pt-2 sm:pt-0 sm:px-3">
           <span className="eyebrow block mb-1 text-[10px]">Attack Scenario</span>
-          <div className="font-mono text-xs font-semibold text-[var(--text-primary)] truncate mt-1" title={summary.attack_type}>
+          <div className="font-mono text-[11px] font-semibold text-[var(--text-primary)] line-clamp-2 break-words mt-1" title={summary.attack_type}>
             {summary.attack_type}
           </div>
           <span className="text-[11px] text-[var(--text-muted)]">Active Threat Vector</span>
@@ -51,7 +51,7 @@ export const HeaderMetrics: React.FC<Props> = ({ summary }) => {
         {/* Threat Tier Meter */}
         <div className="pt-2 sm:pt-0 sm:px-3">
           <span className="eyebrow block mb-1 text-[10px]">Threat Tier Meter</span>
-          <div className="flex items-center gap-1.5 mt-1">
+          <div className="flex flex-wrap items-center gap-1.5 mt-1">
             <span 
               className="px-2 py-0.5 rounded text-[11px] font-mono font-bold"
               style={{
@@ -96,11 +96,11 @@ export const HeaderMetrics: React.FC<Props> = ({ summary }) => {
         {/* Sanitization */}
         <div className="pt-2 sm:pt-0 sm:px-3">
           <span className="eyebrow block mb-1 text-[10px]">Defense Status</span>
-          <div className="flex items-center gap-1.5 mt-1">
+          <div className="flex flex-wrap items-center gap-1.5 mt-1">
             <span className="ds-chip ds-chip-pass ds-chip-no-dot text-[11px] py-0.5">
               {summary.trusted_count} Trusted
             </span>
-            <span className="ds-chip ds-chip-danger ds-chip-no-dot text-[11px] py-0.5">
+            <span className="ds-chip ds-chip-danger ds-chip-no-dot text-[10px] py-0.5 px-2 whitespace-nowrap">
               {summary.quarantined_count} Quarantined
             </span>
           </div>

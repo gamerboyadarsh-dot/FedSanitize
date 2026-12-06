@@ -94,7 +94,7 @@ const SliderField: React.FC<SliderFieldProps> = ({
 
         <div className="flex justify-between text-[10px] text-[var(--text-muted)] font-mono mt-1">
           <span>{min}{unit}</span>
-          <span className="text-[var(--text-secondary)] opacity-50">mid {(((min + max) / 2)).toFixed(decimalPlaces === 0 ? 0 : 1)}{unit}</span>
+          <span className="text-[var(--text-secondary)] opacity-50">mid {(((min + max) / 2)).toFixed(decimalPlaces)}{unit}</span>
           <span>{max}{unit}</span>
         </div>
       </div>

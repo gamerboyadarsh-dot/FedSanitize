@@ -504,22 +504,24 @@ export const Overview: React.FC<OverviewProps> = ({
                 <span className="eyebrow text-[11px]">Defense F1-Score</span>
                 <Activity className="w-4 h-4 text-[var(--green)]" />
               </div>
-              <div className="flex items-center justify-between mt-1">
-                <div>
-                  <div className="kpi-value text-3xl text-[var(--green)] font-mono">
+              <div className="flex items-center justify-between gap-2 mt-1">
+                <div className="min-w-0">
+                  <div className="kpi-value text-2xl xl:text-3xl text-[var(--green)] font-mono">
                     <AnimatedNumber value={f1} decimalPlaces={1} suffix="%" />
                   </div>
-                  <div className="text-[11px] font-mono text-[var(--text-muted)] mt-1">
+                  <div className="text-[11px] font-mono text-[var(--text-muted)] mt-1 whitespace-nowrap">
                     Optimal Detection
                   </div>
                 </div>
-                <RadialGauge 
-                  value={f1} 
-                  size={54} 
-                  strokeWidth={5} 
-                  color="var(--green)" 
-                  suffix="%" 
-                />
+                <div className="shrink-0">
+                  <RadialGauge 
+                    value={f1} 
+                    size={46} 
+                    strokeWidth={4} 
+                    color="var(--green)" 
+                    suffix="%" 
+                  />
+                </div>
               </div>
             </div>
             <div className="pt-2 border-t border-[var(--border-subtle)] mt-3 text-[10px] font-mono text-[var(--text-muted)] flex items-center justify-between">
@@ -651,9 +653,11 @@ export const Overview: React.FC<OverviewProps> = ({
 
           <div className="h-72 w-full pt-2 relative">
             {/* Top-Right 2% ASR Gate Badge */}
-            <div className="absolute top-2 right-4 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[rgba(15,28,66,0.85)] border border-[rgba(255,77,109,0.35)] backdrop-blur-sm text-[11px] font-mono text-[var(--red)] pointer-events-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--red)] shadow-[0_0_6px_var(--red-glow)]" />
-              <span>Safe ASR Gate (2.0%)</span>
+            <div className="flex justify-end mb-1 pointer-events-none">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[rgba(15,28,66,0.85)] border border-[rgba(255,77,109,0.35)] text-[10px] font-mono text-[var(--red)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--red)] shadow-[0_0_6px_var(--red-glow)]" />
+                <span>Safe ASR Gate (2.0%)</span>
+              </div>
             </div>
 
             {chartData.length > 0 ? (

@@ -132,7 +132,7 @@ export const DefenseBenchmark: React.FC = () => {
             </div>
             <div className="ds-card p-4 border border-[var(--border-subtle)]">
               <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider">Active Attacks</div>
-              <div className="mt-1 text-xs font-mono font-semibold text-[var(--text-primary)] truncate">
+              <div className="mt-1 text-xs font-mono font-semibold text-[var(--text-primary)] line-clamp-2 break-words">
                 {(data.attack_summary && data.attack_summary.length > 0)
                   ? data.attack_summary.join(", ")
                   : "NONE (CLEAN)"}
@@ -161,10 +161,10 @@ export const DefenseBenchmark: React.FC = () => {
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: "12px" }} />
-                  <Bar dataKey="ACC" name="Clean Acc ↑" fill="#22d3ee" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="ASR" name="Backdoor ASR ↓" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="TPR" name="TPR ↑" fill="#a855f7" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="CAD" name="CAD Score ↑" fill="#10b981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="ACC" name="Clean Acc ↑" fill="#22d3ee" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="ASR" name="Backdoor ASR ↓" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="TPR" name="TPR ↑" fill="#a855f7" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="CAD" name="CAD Score ↑" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

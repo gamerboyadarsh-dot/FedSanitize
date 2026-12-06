@@ -117,11 +117,11 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
 
   const scenarioPresets = [
     { id: "clean", label: "Clean Baseline", desc: "All clients honest" },
-    { id: "mixed_default", label: "Mixed Threat", desc: "Extreme + SignFlip + 2x Backdoor" },
-    { id: "backdoor_swarm", label: "Backdoor Swarm", desc: "3x Stealthy Backdoor" },
-    { id: "constrain_and_scale", label: "Constrain & Scale", desc: "3x Norm-evading Backdoor" },
-    { id: "label_flip_ring", label: "Label-Flip Ring", desc: "3x Label Flipping" },
-    { id: "majority_sybil", label: "Majority Sybil (>50%)", desc: "6/10 Malicious Fleet" },
+    { id: "mixed_default", label: "Mixed Threat", desc: "Ext + Sign + 2× BD" },
+    { id: "backdoor_swarm", label: "Backdoor Swarm", desc: "3× Stealthy BD" },
+    { id: "constrain_and_scale", label: "Constrain & Scale", desc: "3× Norm-Evading" },
+    { id: "label_flip_ring", label: "Label-Flip Ring", desc: "3× Label Flip" },
+    { id: "majority_sybil", label: "Majority (>50%)", desc: "6/10 Malicious" },
   ];
 
   const handleApplyPreset = async (presetId: string) => {
@@ -196,7 +196,7 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
             Instantly configure all {clients.length || 10} edge nodes for paper-benchmark scenarios
           </span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
           {scenarioPresets.map((p) => (
             <button
               key={p.id}

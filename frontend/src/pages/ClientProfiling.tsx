@@ -90,7 +90,7 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
         Median: 35,
       },
       {
-        metric: "Cosine Alignment",
+        metric: "Cosine Sim",
         Client: Math.round(Math.max(0, cosine) * 100),
         Median: 85,
       },
@@ -100,7 +100,7 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
         Median: 20,
       },
       {
-        metric: "Backdoor Energy (CBE)",
+        metric: "CBE Energy",
         Client: Math.min(100, Math.round(cbe * 100)),
         Median: 15,
       },
@@ -479,7 +479,7 @@ export const ClientProfiling: React.FC<ClientProfilingProps> = ({ clients, lates
                 </div>
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart data={radarData} margin={{ top: 10, right: 15, bottom: 10, left: 15 }}>
+                    <RadarChart data={radarData} outerRadius="58%" margin={{ top: 14, right: 32, bottom: 14, left: 32 }}>
                       <PolarGrid stroke="rgba(148, 163, 184, 0.15)" />
                       <PolarAngleAxis 
                         dataKey="metric" 

@@ -355,19 +355,19 @@ export const Analytics: React.FC<AnalyticsProps> = ({ history, latestRound }) =>
               <div className="ds-seg-control">
                 <button 
                   onClick={() => setActiveMetricTab("all")}
-                  className={`ds-seg-btn ${activeMetricTab === "all" ? "active" : ""}`}
+                  className={`ds-seg-btn whitespace-nowrap ${activeMetricTab === "all" ? "active" : ""}`}
                 >
                   All Metrics
                 </button>
                 <button 
                   onClick={() => setActiveMetricTab("accuracy")}
-                  className={`ds-seg-btn ${activeMetricTab === "accuracy" ? "active" : ""}`}
+                  className={`ds-seg-btn whitespace-nowrap ${activeMetricTab === "accuracy" ? "active" : ""}`}
                 >
                   Accuracy Focus
                 </button>
                 <button 
                   onClick={() => setActiveMetricTab("asr")}
-                  className={`ds-seg-btn ${activeMetricTab === "asr" ? "active" : ""}`}
+                  className={`ds-seg-btn whitespace-nowrap ${activeMetricTab === "asr" ? "active" : ""}`}
                 >
                   ASR Focus
                 </button>

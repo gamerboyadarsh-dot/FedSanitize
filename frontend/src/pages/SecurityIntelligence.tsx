@@ -163,14 +163,14 @@ export const SecurityIntelligence: React.FC<SecurityIntelligenceProps> = ({ late
       <div className="ds-seg-control soc-subtabs w-full sm:w-fit flex-col sm:flex-row">
         <button
           onClick={() => setActiveSubTab("soc")}
-          className={`ds-seg-btn ${activeSubTab === "soc" ? "active" : ""}`}
+          className={`ds-seg-btn whitespace-nowrap flex items-center gap-2 ${activeSubTab === "soc" ? "active" : ""}`}
         >
-          <ShieldAlert className="w-4 h-4" />
+          <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>Team B: Security Operations Center (SOC)</span>
         </button>
         <button
           onClick={() => setActiveSubTab("trust")}
-          className={`ds-seg-btn ${activeSubTab === "trust" ? "active" : ""}`}
+          className={`ds-seg-btn whitespace-nowrap flex items-center gap-2 ${activeSubTab === "trust" ? "active" : ""}`}
         >
           <Compass className="w-4 h-4" />
           <span>Team A: Client Trust &amp; Policy Orchestrator</span>
