@@ -131,4 +131,14 @@ export async function fetchLatestBenchmark(): Promise<any> {
   return res.json();
 }
 
+export async function applyAttackPreset(preset: string): Promise<any> {
+  const res = await fetch(`${API_BASE}/attacks/preset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ preset }),
+  });
+  if (!res.ok) throw new Error("Failed to apply attack preset");
+  return res.json();
+}
+
 

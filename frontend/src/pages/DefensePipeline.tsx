@@ -587,6 +587,82 @@ export const DefensePipeline: React.FC<DefensePipelineProps> = ({ latestRound, i
           </div>
         </div>
       </SpotlightCard>
+
+      {/* ============================================================
+          MULTI-PAPER FORENSIC TELEMETRY (DeepSight / FLTrust / FLAME)
+          ============================================================ */}
+      <SpotlightCard className="p-6 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[var(--border-subtle)] gap-2">
+          <div>
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">
+              Multi-Paper Forensic Telemetry
+            </h3>
+            <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">
+              Live signals from DeepSight (TE / NEUPs), FLTrust (ReLU Trust Scores), FLAME (HDBSCAN + DP Noise), and MARS (Spectral BE).
+            </p>
+          </div>
+          <span className="text-xs font-mono text-[var(--purple)] bg-[var(--purple-tint)] px-3 py-1 rounded-lg border border-[var(--purple-border)]">
+            Active Method: {((latestRound?.aggregation as any)?.method_used || latestRound?.aggregation?.method || "hybrid").toUpperCase()}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+          <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2">
+            <div className="text-xs font-semibold text-[var(--cyan)]">DeepSight (NDSS '22)</div>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Inspects output-layer NEUPs, Threshold Exceedings (TE), DDifs across 3 random seeds, and PCI cluster voting (τ = 1/3).
+            </p>
+            {Object.values(records).some((r: any) => typeof r.threshold_exceedings === "number") && (
+              <div className="pt-2 space-y-1 text-[11px] font-mono">
+                {Object.entries(records).slice(0, 5).map(([cid, r]: [string, any]) => (
+                  <div key={cid} className="flex justify-between">
+                    <span className="text-[var(--text-secondary)]">{cid}</span>
+                    <span className="text-[var(--cyan)]">TE = {r.threshold_exceedings}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2">
+            <div className="text-xs font-semibold text-[var(--green)]">FLTrust (NDSS '21)</div>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Bootstraps trust from a clean server root dataset (D₀) via ReLU-clipped cosine similarity and ||g₀|| normalization.
+            </p>
+            {Object.values(records).some((r: any) => typeof r.trust_score === "number") && (
+              <div className="pt-2 space-y-1 text-[11px] font-mono">
+                {Object.entries(records).slice(0, 5).map(([cid, r]: [string, any]) => (
+                  <div key={cid} className="flex justify-between">
+                    <span className="text-[var(--text-secondary)]">{cid}</span>
+                    <span className={r.trust_score > 0 ? "text-[var(--green)]" : "text-[var(--red)]"}>
+                      TS = {Number(r.trust_score).toFixed(3)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2">
+            <div className="text-xs font-semibold text-[var(--amber)]">FLAME (USENIX '22)</div>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              HDBSCAN majority clustering (min_cluster_size = n/2 + 1), median L2 clipping (Sₜ), and adaptive DP Gaussian noising (σ = λ·Sₜ).
+            </p>
+            {(latestRound?.aggregation as any)?.noise_sigma !== undefined && (
+              <div className="pt-2 space-y-1 text-[11px] font-mono">
+                <div className="flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Clip Bound Sₜ</span>
+                  <span className="text-[var(--amber)]">{Number((latestRound?.aggregation as any).clipping_bound ?? 0).toFixed(3)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--text-secondary)]">DP Noise σ</span>
+                  <span className="text-[var(--amber)]">{Number((latestRound?.aggregation as any).noise_sigma ?? 0).toFixed(5)}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </SpotlightCard>
     </div>
   );
 };

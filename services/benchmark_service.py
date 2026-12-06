@@ -102,7 +102,7 @@ class BenchmarkService:
                 u.is_malicious = True
                 u.attack_type = "LABEL_FLIPPING"
                 updates.append(u)
-            elif atk == "BACKDOOR":
+            elif atk in ("BACKDOOR", "CONSTRAIN_AND_SCALE"):
                 bd_ds = BackdoorDataset(
                     base_dataset=client.dataset,
                     poison_ratio=self.config.attack.backdoor_poison_ratio,
@@ -114,12 +114,22 @@ class BenchmarkService:
                     global_state_dict=global_state,
                     epochs=self.config.federated.local_epochs,
                     batch_size=self.config.federated.local_batch_size,
-                    lr=self.config.federated.local_lr,
+                    lr=self.config.federated.local_lr * (0.5 if atk == "CONSTRAIN_AND_SCALE" else 1.0),
                     device=device,
                     custom_dataset=bd_ds,
                 )
+                if atk == "CONSTRAIN_AND_SCALE":
+                    norm_val = u.update_norm
+                    target_norm = 3.5
+                    if norm_val > target_norm and norm_val > 1e-8:
+                        scale = target_norm / norm_val
+                        u.delta = {k: (v.float() * scale).to(dtype=v.dtype) for k, v in u.delta.items()}
+                        u.state_dict = {
+                            k: (global_state[k].float() + u.delta[k].float()).to(dtype=global_state[k].dtype)
+                            for k in global_state
+                        }
                 u.is_malicious = True
-                u.attack_type = "BACKDOOR"
+                u.attack_type = atk
                 updates.append(u)
             else:
                 u = client.train(

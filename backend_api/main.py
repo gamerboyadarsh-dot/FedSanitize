@@ -29,6 +29,7 @@ from services import SimulationService, ResultService, BenchmarkService
 from backend_api.schemas import (
     ConfigUpdateRequest,
     AttackAssignmentRequest,
+    AttackPresetRequest,
     ClientSummary,
     BenchmarkRequest,
 )
@@ -362,7 +363,7 @@ def set_client_attack(client_id: str, req: AttackAssignmentRequest):
     if not cid_clean.startswith("C"):
         cid_clean = f"C{cid_clean}"
 
-    valid_attacks = {"NONE", "EXTREME_UPDATE", "SIGN_FLIPPING", "RANDOM_BYZANTINE", "BACKDOOR", "LABEL_FLIPPING"}
+    valid_attacks = {"NONE", "EXTREME_UPDATE", "SIGN_FLIPPING", "RANDOM_BYZANTINE", "BACKDOOR", "LABEL_FLIPPING", "CONSTRAIN_AND_SCALE"}
     atk_type = req.attack_type.upper()
     if atk_type not in valid_attacks:
         raise HTTPException(
@@ -386,6 +387,56 @@ def set_client_attack(client_id: str, req: AttackAssignmentRequest):
         "client_id": cid_clean,
         "attack_type": atk_type,
         "is_malicious": (atk_type != "NONE"),
+    }
+
+
+@app.post("/attacks/preset")
+def apply_attack_preset(req: AttackPresetRequest):
+    """Applies a one-click adversarial fleet preset across all active clients."""
+    preset = req.preset.lower()
+    valid_presets = {"clean", "mixed_default", "backdoor_swarm", "constrain_and_scale", "label_flip_ring", "majority_sybil"}
+    if preset not in valid_presets:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid preset '{preset}'. Allowed: {sorted(valid_presets)}",
+        )
+
+    n = len(state.clients)
+    new_mapping: Dict[str, str] = {}
+    for i, c in enumerate(state.clients):
+        cid = c.client_id
+        atk = "NONE"
+        if preset == "mixed_default":
+            if i == n - 4:
+                atk = "EXTREME_UPDATE"
+            elif i == n - 3:
+                atk = "SIGN_FLIPPING"
+            elif i >= n - 2:
+                atk = "BACKDOOR"
+        elif preset == "backdoor_swarm":
+            if i >= max(1, n - 3):
+                atk = "BACKDOOR"
+        elif preset == "constrain_and_scale":
+            if i >= max(1, n - 3):
+                atk = "CONSTRAIN_AND_SCALE"
+        elif preset == "label_flip_ring":
+            if i >= max(1, n - 3):
+                atk = "LABEL_FLIPPING"
+        elif preset == "majority_sybil":
+            # >50% malicious (tests FLTrust & MARS majority resilience)
+            if i >= n // 2 - 1:
+                atk = "BACKDOOR" if i % 2 == 0 else "SIGN_FLIPPING"
+
+        new_mapping[cid] = atk
+        c.attack_type = atk
+        c.is_malicious = atk != "NONE"
+
+    state.client_attack_mapping = new_mapping
+    return {
+        "status": "success",
+        "preset": preset,
+        "malicious_count": sum(1 for v in new_mapping.values() if v != "NONE"),
+        "mapping": new_mapping,
     }
 
 

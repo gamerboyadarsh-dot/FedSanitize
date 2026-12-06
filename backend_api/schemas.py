@@ -49,7 +49,14 @@ class ConfigUpdateRequest(BaseModel):
 class AttackAssignmentRequest(BaseModel):
     attack_type: str = Field(
         ...,
-        description="One of: 'NONE', 'EXTREME_UPDATE', 'SIGN_FLIPPING', 'RANDOM_BYZANTINE', 'BACKDOOR', 'LABEL_FLIPPING'"
+        description="One of: 'NONE', 'EXTREME_UPDATE', 'SIGN_FLIPPING', 'RANDOM_BYZANTINE', 'BACKDOOR', 'LABEL_FLIPPING', 'CONSTRAIN_AND_SCALE'"
+    )
+
+
+class AttackPresetRequest(BaseModel):
+    preset: str = Field(
+        ...,
+        description="One of: 'clean', 'mixed_default', 'backdoor_swarm', 'constrain_and_scale', 'label_flip_ring', 'majority_sybil'"
     )
 
 

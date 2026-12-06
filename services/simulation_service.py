@@ -154,9 +154,9 @@ class SimulationService:
                 raw_update.attack_type = "LABEL_FLIPPING"
                 client_updates.append(raw_update)
 
-            # Backdoor attack uses trigger injection dataset
-            elif attack_type == "BACKDOOR":
-                attack_types_present.add("BACKDOOR")
+            # Backdoor / Constrain-and-Scale attack uses trigger injection dataset
+            elif attack_type in ("BACKDOOR", "CONSTRAIN_AND_SCALE"):
+                attack_types_present.add(attack_type)
                 bd_ds = BackdoorDataset(
                     base_dataset=client.dataset,
                     poison_ratio=self.config.attack.backdoor_poison_ratio,
@@ -168,12 +168,23 @@ class SimulationService:
                     global_state_dict=global_state,
                     epochs=self.config.federated.local_epochs,
                     batch_size=self.config.federated.local_batch_size,
-                    lr=self.config.federated.local_lr,
+                    lr=self.config.federated.local_lr * (0.5 if attack_type == "CONSTRAIN_AND_SCALE" else 1.0),
                     device=device,
                     custom_dataset=bd_ds,
                 )
+                if attack_type == "CONSTRAIN_AND_SCALE":
+                    # Stealthily constrain update norm (Bagdasaryan et al.) to evade L1 norm filters
+                    norm_val = raw_update.update_norm
+                    target_norm = 3.5
+                    if norm_val > target_norm and norm_val > 1e-8:
+                        scale = target_norm / norm_val
+                        raw_update.delta = {k: (v.float() * scale).to(dtype=v.dtype) for k, v in raw_update.delta.items()}
+                        raw_update.state_dict = {
+                            k: (global_state[k].float() + raw_update.delta[k].float()).to(dtype=global_state[k].dtype)
+                            for k in global_state
+                        }
                 raw_update.is_malicious = True
-                raw_update.attack_type = "BACKDOOR"
+                raw_update.attack_type = attack_type
                 client_updates.append(raw_update)
 
             else:

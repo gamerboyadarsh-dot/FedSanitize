@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { ClientSummary } from "../types/telemetry";
-import { setClientAttack } from "../api/client";
+import { setClientAttack, applyAttackPreset } from "../api/client";
 import { SpotlightCard } from "../components/core/SpotlightCard";
 import { ScrambleText } from "../components/core/ScrambleText";
 import { ViewModeToggle } from "../components/core/3d/ViewModeToggle";
@@ -100,12 +100,46 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
     { 
       id: "LABEL_FLIPPING", 
       label: "Label Flipping", 
-      desc: "Permutes local training sample labels (e.g. source 7 permuted to target 1)", 
+      desc: "Permutes local training sample labels (e.g. source 1->7, 2->5)", 
       formula: "y_adv = π(y)",
       icon: Shuffle,
       isAttack: true
     },
+    { 
+      id: "CONSTRAIN_AND_SCALE", 
+      label: "Constrain & Scale", 
+      desc: "Norm-constrained stealthy backdoor (Bagdasaryan et al.) engineered to evade Layer 1 norm filters", 
+      formula: "‖Δw_adv‖₂ ≤ S_benign",
+      icon: Target,
+      isAttack: true
+    },
   ];
+
+  const scenarioPresets = [
+    { id: "clean", label: "Clean Baseline", desc: "All clients honest" },
+    { id: "mixed_default", label: "Mixed Threat", desc: "Extreme + SignFlip + 2x Backdoor" },
+    { id: "backdoor_swarm", label: "Backdoor Swarm", desc: "3x Stealthy Backdoor" },
+    { id: "constrain_and_scale", label: "Constrain & Scale", desc: "3x Norm-evading Backdoor" },
+    { id: "label_flip_ring", label: "Label-Flip Ring", desc: "3x Label Flipping" },
+    { id: "majority_sybil", label: "Majority Sybil (>50%)", desc: "6/10 Malicious Fleet" },
+  ];
+
+  const handleApplyPreset = async (presetId: string) => {
+    try {
+      setIsUpdating(true);
+      setAssignmentStatus("idle");
+      const res = await applyAttackPreset(presetId);
+      setAssignmentStatus("success");
+      setStatusMessage(`Applied '${presetId}' preset (${res.malicious_count} malicious clients)`);
+      onRefreshClients();
+      setTimeout(() => setAssignmentStatus("idle"), 4000);
+    } catch (err: any) {
+      setAssignmentStatus("error");
+      setStatusMessage(err?.message ?? "Failed to apply preset");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   const handleApplyAttack = async () => {
     try {
@@ -149,6 +183,32 @@ export const AttackPlayground: React.FC<AttackPlaygroundProps> = ({ clients, onR
           <span className="attack-count-chip ds-chip ds-chip-danger ds-chip-no-dot text-xs font-mono">
             Active Threat Configurations: {activeThreatsCount} / {clients.length || 10} (configured fleet)
           </span>
+        </div>
+      </SpotlightCard>
+
+      {/* One-Click Adversarial Scenario Presets */}
+      <SpotlightCard className="p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            One-Click Adversarial Fleet Presets
+          </span>
+          <span className="text-[11px] text-[var(--text-muted)]">
+            Instantly configure all {clients.length || 10} edge nodes for paper-benchmark scenarios
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {scenarioPresets.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              disabled={isUpdating}
+              onClick={() => handleApplyPreset(p.id)}
+              className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--cyan)] hover:bg-[var(--cyan-tint)] text-left transition-all disabled:opacity-50"
+            >
+              <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{p.label}</div>
+              <div className="text-[10px] text-[var(--text-muted)] truncate mt-0.5">{p.desc}</div>
+            </button>
+          ))}
         </div>
       </SpotlightCard>
 

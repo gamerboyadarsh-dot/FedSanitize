@@ -240,9 +240,18 @@ export const Overview: React.FC<OverviewProps> = ({
               <span className="text-[var(--green)] font-bold">&lt; 2.0% ASR</span>
             </div>
             <div className="dashboard-threshold-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-mono">
-              <span className="text-[var(--text-muted)]">Coordinate Trim:</span>
-              <span className="text-[var(--cyan)] font-bold">β = 0.10</span>
+              <span className="text-[var(--text-muted)]">Aggregator:</span>
+              <span className="text-[var(--cyan)] font-bold uppercase">
+                {(latestRound?.aggregation as any)?.method_used || latestRound?.aggregation?.method || "hybrid"}
+              </span>
             </div>
+            <button
+              type="button"
+              onClick={() => onNavigate?.("benchmark")}
+              className="px-3 py-1.5 rounded-xl bg-[var(--cyan-tint)] border border-[var(--cyan-border)] text-[11px] font-mono font-semibold text-[var(--cyan)] hover:opacity-90 transition-opacity"
+            >
+              Compare All 6 Defenses →
+            </button>
           </div>
         </div>
       </SpotlightCard>
