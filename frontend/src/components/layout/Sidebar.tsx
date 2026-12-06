@@ -11,6 +11,7 @@ import {
   Database, 
   BookOpen,
   Award,
+  Activity,
   ChevronLeft,
   ChevronRight,
   X
@@ -19,7 +20,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { VisualEffectsControl } from "../common/VisualEffectsControl";
 import { GradientSheen } from "../core/GradientSheen";
 
-export type NavPage = "overview" | "clients" | "defense" | "attacks" | "analytics" | "arena" | "security-intelligence" | "config";
+export type NavPage = "overview" | "clients" | "defense" | "attacks" | "analytics" | "benchmark" | "arena" | "security-intelligence" | "config";
 
 interface SidebarProps {
   currentPage: NavPage;
@@ -65,6 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: "overview", label: "Overview", icon: LayoutDashboard },
         { id: "analytics", label: "Comparative Analytics", icon: BarChart3 },
+        { id: "benchmark", label: "Defense Benchmark", icon: Activity },
       ]
     },
     {

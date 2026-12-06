@@ -238,4 +238,31 @@ export interface ArenaData {
   scenario_labels: Record<string, string>;
 }
 
+export interface BenchmarkEntry {
+  mode: string;
+  clean_accuracy: number;
+  backdoor_asr: number;
+  tpr: number;
+  fpr: number;
+  cad: number;
+  tp: number;
+  fp: number;
+  tn: number;
+  fn: number;
+  trusted_count: number;
+  quarantined_count: number;
+  quarantined_clients: string[];
+  runtime_ms: number;
+}
+
+export interface BenchmarkResult {
+  round?: number;
+  total_clients?: number;
+  malicious_clients?: number;
+  attack_summary?: string[];
+  best_mode?: string | null;
+  status?: string;
+  results: BenchmarkEntry[];
+}
+
 

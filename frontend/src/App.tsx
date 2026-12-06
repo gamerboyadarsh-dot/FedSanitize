@@ -7,6 +7,7 @@ import { ClientProfiling } from "./pages/ClientProfiling";
 import { DefensePipeline } from "./pages/DefensePipeline";
 import { AttackPlayground } from "./pages/AttackPlayground";
 import { Analytics } from "./pages/Analytics";
+import { DefenseBenchmark } from "./pages/DefenseBenchmark";
 import { Configuration } from "./pages/Configuration";
 import { SecurityIntelligence } from "./pages/SecurityIntelligence";
 import { LiveAttackArena } from "./pages/LiveAttackArena";
@@ -28,7 +29,7 @@ import {
   loadDemo 
 } from "./api/client";
 
-const pageOrder: NavPage[] = ["overview", "clients", "defense", "attacks", "analytics", "arena", "security-intelligence", "config"];
+const pageOrder: NavPage[] = ["overview", "clients", "defense", "attacks", "analytics", "benchmark", "arena", "security-intelligence", "config"];
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<NavPage>("overview");
@@ -324,6 +325,7 @@ function AppContent() {
                 <DefensePipeline latestRound={latestRound} isRunning={isRunning} scrollContainerRef={mainRef} />
                 <AttackPlayground clients={clients} onRefreshClients={refreshData} />
                 <Analytics history={history} latestRound={latestRound} />
+                <DefenseBenchmark />
                 <LiveAttackArena />
                 <SecurityIntelligence latestRound={latestRound} />
                 <Configuration />

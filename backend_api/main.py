@@ -25,11 +25,12 @@ if str(PROJECT_ROOT) not in sys.path:
 from config import DEFAULT_CONFIG, FedSanitizeConfig
 from federated import get_mnist_datasets, partition_data, FLClient, FLServer
 from attacks import TriggeredTestDataset
-from services import SimulationService, ResultService
+from services import SimulationService, ResultService, BenchmarkService
 from backend_api.schemas import (
     ConfigUpdateRequest,
     AttackAssignmentRequest,
     ClientSummary,
+    BenchmarkRequest,
 )
 
 # Team A Security Intelligence & Auth Integration
@@ -117,6 +118,7 @@ class StateManager:
         self.triggered_test_ds = None
         self.partitions: Dict[int, Any] = {}
         self.experiment_history: List[Dict[str, Any]] = []
+        self.latest_benchmark: Optional[Dict[str, Any]] = None
         self.client_attack_mapping: Dict[str, str] = {
             "C0": "NONE", "C1": "NONE", "C2": "NONE", "C3": "NONE", "C4": "NONE", "C5": "NONE",
             "C6": "EXTREME_UPDATE", "C7": "SIGN_FLIPPING", "C8": "BACKDOOR", "C9": "BACKDOOR"
@@ -705,4 +707,37 @@ def get_arena_data(round_index: int = Query(default=3, ge=0)):
             for i, h in enumerate(history)
         },
     }
+
+
+@app.post("/benchmark/run")
+def run_defense_benchmark(req: Optional[BenchmarkRequest] = None):
+    """
+    Runs all defense modes (FedAvg, Hybrid, MARS, DeepSight, FLTrust, FLAME)
+    on the exact same client updates and returns ACC, ASR, TPR, FPR, CAD, and runtime.
+    """
+    if not state.clients or state.clean_test_ds is None or state.triggered_test_ds is None:
+        raise HTTPException(status_code=503, detail="Simulation state not initialized.")
+
+    bench_svc = BenchmarkService(config=state.config)
+    initial_state = state.server.get_global_state_dict()
+    modes = req.modes if (req and req.modes) else None
+    result = bench_svc.run_benchmark(
+        clients=state.clients,
+        initial_global_state=initial_state,
+        clean_test_dataset=state.clean_test_ds,
+        triggered_test_dataset=state.triggered_test_ds,
+        modes=modes,
+        custom_attack_mapping=state.client_attack_mapping,
+        round_number=(state.server.current_round + 1),
+    )
+    state.latest_benchmark = result
+    return result
+
+
+@app.get("/benchmark/latest")
+def get_latest_benchmark():
+    """Returns the most recent side-by-side defense benchmark result."""
+    if state.latest_benchmark is None:
+        return {"status": "empty", "results": []}
+    return state.latest_benchmark
 

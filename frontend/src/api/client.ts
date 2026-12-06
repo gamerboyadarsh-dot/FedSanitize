@@ -115,4 +115,20 @@ export async function fetchSocSnapshot(): Promise<any> {
   return res.json();
 }
 
+export async function runDefenseBenchmark(modes?: string[]): Promise<any> {
+  const res = await fetch(`${API_BASE}/benchmark/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(modes ? { modes } : {}),
+  });
+  if (!res.ok) throw new Error("Failed to run defense benchmark");
+  return res.json();
+}
+
+export async function fetchLatestBenchmark(): Promise<any> {
+  const res = await fetch(`${API_BASE}/benchmark/latest`);
+  if (!res.ok) throw new Error("Failed to fetch latest benchmark");
+  return res.json();
+}
+
 

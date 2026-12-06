@@ -59,3 +59,7 @@ class ClientSummary(BaseModel):
     attack_type: str
     sample_count: int
     latest_record: Optional[Dict[str, Any]] = None
+
+
+class BenchmarkRequest(BaseModel):
+    modes: Optional[List[str]] = None
